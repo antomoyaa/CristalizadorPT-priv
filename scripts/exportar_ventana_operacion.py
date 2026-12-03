@@ -1,25 +1,69 @@
-"""Escribe config/ventana_operacion.json desde valores del modelo DPBE·MSMPR (CLI de `plant.exportar_ventana_operacion`).
+"""Exporta el contrato completo config/ventana_operacion.json (DPBE·MSMPR 30-nov <-> Control PID)."""
+from __future__ import annotations
 
-Ejemplo:  python scripts/exportar_ventana_operacion.py --D-nom 15 --T1 60 --T2 42 --origen "Cristalizador_SQM.ipynb §9.5 (commit abc123)"
-Desde el notebook (celda al final de §9.5):
-    from msmpr_core.plant import exportar_ventana_operacion
-    exportar_ventana_operacion({"D_nom_t_h": D_opt, "T1_sp_C": T1_opt, "T2_sp_C": T2_opt, "d50_obj_um": d50_opt},
-                               origen="Cristalizador_SQM.ipynb §9.5")
-"""
-import argparse
-import sys
+import json
 from pathlib import Path
+import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from msmpr_core.plant import exportar_ventana_operacion  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--D-nom", type=float, dest="D_nom_t_h")
-ap.add_argument("--T1", type=float, dest="T1_sp_C")
-ap.add_argument("--T2", type=float, dest="T2_sp_C")
-ap.add_argument("--d50", type=float, dest="d50_obj_um")
-ap.add_argument("--origen", default="")
-a = vars(ap.parse_args())
-origen = a.pop("origen")
-out = exportar_ventana_operacion({k: v for k, v in a.items() if v is not None}, origen=origen)
-print("Escrito config/ventana_operacion.json:", {k: out[k] for k in ("D_nom_t_h", "T1_sp_C", "T2_sp_C", "d50_obj_um", "origen")})
+from msmpr_core import plant
+
+
+def exportar_ventana(destino: Path | None = None) -> dict:
+    out_path = destino or (ROOT / "config" / "ventana_operacion.json")
+    base = {
+        "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb 30-nov-2026) <-> Control PID NPT-3.",
+        "modo_operacion": "Setpoint DPBE·MSMPR multi-regimen (15 t/h, 60/42 C; cascada TIR->PIRCAL desactivada por defecto)",
+        "temp_cascade": False,
+        "use_slave_PIRCAL": True,
+        "use_AIT3105": True,
+        "use_AIC3522": True,
+        "T1_sp_C": 60.0,
+        "T2_sp_C": 42.0,
+        "T1_range_C": [57.0, 61.8],
+        "T2_range_C": [40.0, 45.0],
+        "D_nom_t_h": 15.0,
+        "D_min_t_h": 5.0,
+        "D_max_t_h": 27.14,
+        "R_nom": 0.80,
+        "alpha_nom": 0.20,
+        "alpha_min": 0.08,
+        "alpha_max": 0.35,
+        "C_ClO4_sp_g_L": 4.00,
+        "C_ClO4_sat_g_L": 4.50,
+        "ClO4_max_ppm": 40.0,
+        "d50_obj_um": 557.21,
+        "d50_min_um": 420.0,
+        "sigma_KNO3_min": 0.02,
+        "B3520_V_m3": 150.0,
+        "B3520_Q_tot_m3_h": 85.0,
+        "B3520_L0_pct": 65.0,
+        "B3520_LSL_pct": 20.0,
+        "agua_real_ref_t_h": 19.96,
+        "regimenes_csd_estrella": plant.REGIMENES_CSD_ESTRELLA,
+        "mecanismos_clo4_lavado": plant.MECANISMOS_CLO4_SQM,
+        "robustez_estacionaria_sin_lazo": plant.ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM,
+    }
+    base["bandas_reales_lazo_PID"] = plant.calcular_bandas_dinamicas_lazo(base)
+    _, ah_off = plant.simular_protocolo_antihisteresis_kclo4(enable_flush=False)
+    _, ah_on = plant.simular_protocolo_antihisteresis_kclo4(enable_flush=True)
+    base["antihisteresis_kclo4"] = {
+        "T_disparo_C": 40.5,
+        "sigma_ZM": 0.09,
+        "T_flush_C": 45.0,
+        "sin_flush": ah_off,
+        "con_flush": ah_on,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(base, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return base
+
+
+if __name__ == "__main__":
+    data = exportar_ventana()
+    print("[OK] config/ventana_operacion.json actualizado con bandas reales del lazo PID.")
+    print("Bandas reales:", json.dumps(data["bandas_reales_lazo_PID"], indent=2, ensure_ascii=False))
+    print("Anti-histéresis (sin vs con flush):", data["antihisteresis_kclo4"]["sin_flush"]["ppm_ClO4_ref_end"], "->", data["antihisteresis_kclo4"]["con_flush"]["ppm_ClO4_ref_end"], "ppm")

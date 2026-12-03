@@ -1,4 +1,4 @@
-"""Pruebas de la interfaz Modelo DPBE·MSMPR (config/ventana_operacion.json) -> Control PID."""
+"""Pruebas de la interfaz bidireccional Modelo DPBE·MSMPR (30-nov) <-> Control PID."""
 import pytest
 from msmpr_core import plant
 
@@ -56,3 +56,52 @@ def test_ventana_operacion_traduce_R_nom_y_rango_temperaturas():
     assert res["P_vac2_lim_bar"] == (round(plant.vac_P(39.0, 2), 5), round(plant.vac_P(43.0, 2), 5))
     assert res["temp_cascade_activa"] is False
     assert res["pct_tiempo_ClO4_ok"] == 100.0
+
+
+def test_desglose_5_mecanismos_anclado_a_cristalizador_sqm():
+    """Reproduce exactamente la tabla de 5 mecanismos + lavado de Cristalizador_SQM.ipynb §8.2."""
+    d = plant.desglosar_clo4_5_mecanismos()
+    assert d["crudo_lavado_ppm"] == pytest.approx(285.63, abs=0.05)
+    assert d["refinado_esperado_ppm"] == pytest.approx(28.85, abs=0.05)
+    assert d["pct_cavidades_en_crudo"] == pytest.approx(71.40, abs=0.15)
+    assert d["licor_cavidades_ppm"] > d["licor_retenido_pelicula_ppm"]
+
+
+def test_setpoint_scheduling_csd_estrella_3_niveles_clo4():
+    """Valida el scheduling multi-régimen CSD*(D, T, R) para f_ClO4 = 0.8, 1.0 y 1.2 (infactible sin purga)."""
+    r08 = plant.seleccionar_regimen_ventana(0.8)
+    r10 = plant.seleccionar_regimen_ventana(1.0)
+    r12 = plant.seleccionar_regimen_ventana(1.2)
+    assert (r08["T1_sp_C"], r08["T2_sp_C"], r08["purga_forzada"]) == (60.0, 40.0, False)
+    assert r08["ganancia_produccion_modelo_pct"] == pytest.approx(9.54, abs=0.05)
+    assert (r10["T1_sp_C"], r10["T2_sp_C"], r10["purga_forzada"]) == (60.0, 42.0, False)
+    assert r12["purga_forzada"] is True
+    assert r12["alpha_nom"] >= 0.30
+    assert r12["T2_sp_C"] >= 44.0
+
+
+def test_antihisteresis_kclo4_thermal_flush_45C_elimina_contaminacion():
+    """Demuestra §8.3: sin flush a 45 °C persiste la contaminación; con flush se recupera < 40 ppm."""
+    _, sin_flush = plant.simular_protocolo_antihisteresis_kclo4(enable_flush=False)
+    _, con_flush = plant.simular_protocolo_antihisteresis_kclo4(enable_flush=True)
+    assert sin_flush["recuperado_bajo_40ppm"] is False
+    assert sin_flush["ppm_ClO4_ref_end"] > 40.0
+    assert con_flush["flush_activaciones"] == 1
+    assert con_flush["T2_max_C"] >= 44.8
+    assert con_flush["kclo4_solid_end_ppm"] == 0.0
+    assert con_flush["ppm_ClO4_ref_end"] < 40.0
+    assert con_flush["recuperado_bajo_40ppm"] is True
+
+
+def test_escalon_alimentacion_10pct_y_bandas_dinamicas_reales():
+    """El lazo PID contiene el escalón alimentación +10 % + ruido OU bajo 40 ppm y exporta bandas reales."""
+    v = plant.cargar_ventana_operacion()
+    assert "regimenes_csd_estrella" in v
+    assert "bandas_reales_lazo_PID" in v
+    assert "antihisteresis_kclo4" in v
+    b = v["bandas_reales_lazo_PID"]
+    assert b["error_seguimiento_FIRC_p95_t_h"] < 0.5
+    assert b["pct_tiempo_ClO4_ok"] == 100.0
+    assert b["ppm_ClO4_ref_5mec_max"] < 40.0
+    assert b["pct_tiempo_LSL_B3520"] == 0.0
+    assert b["cumple_kpi_alim_10pct"] is True

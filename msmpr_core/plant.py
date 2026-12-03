@@ -365,6 +365,11 @@ def simulate_plant_npt3_calibrated(
     alpha_nom=0.22,           # Fracción de purga nominal / bias (1 - R_nom)
     alpha_min=0.08,           # Límite inferior de fracción de purga
     alpha_max=0.65,           # Límite superior de fracción de purga
+    feed_step_frac=0.08,      # Escalón relativo de carga SSK (0.10 para prueba +10 % de Cristalizador_SQM §9.3)
+    feed_step_sustained=False,# False: pulso 25..140 min | True: escalón sostenido t >= 25 min
+    clo4_step_ppm=650.0,      # Escalón de ClO4- en alimentación SSK [ppm]
+    include_ou_noise=False,   # True: ruido coloreado Ornstein-Uhlenbeck (tau_c=10 min)
+    noise_seed=42,            # Semilla reproducible para ruido OU
     *,
     use_AIC3255=None,  # alias DEPRECADO de use_AIC3522 (tag antiguo)
 ):
@@ -458,12 +463,25 @@ def simulate_plant_npt3_calibrated(
     C_KNO3_in1 = _C_in1(F_PRE_NOM, F_303_nom)
     C_KNO3_1 = C_KNO3_2 = float("nan")
     
+    if include_ou_noise:
+        _rng_ou = np.random.default_rng(noise_seed)
+        _phi_ou = math.exp(-dt_min / 10.0)
+        _s_ou = math.sqrt(max(1.0 - _phi_ou * _phi_ou, 0.0))
+        def _gen_ou(sig):
+            e = _rng_ou.standard_normal(n_steps)
+            x = np.zeros(n_steps); x[0] = e[0]
+            for _i in range(1, n_steps): x[_i] = _phi_ou * x[_i - 1] + _s_ou * e[_i]
+            return sig * x
+        _nF, _nT, _nCl = _gen_ou(0.015), _gen_ou(0.40), _gen_ou(0.020)
+    else:
+        _nF = _nT = _nCl = np.zeros(n_steps)
     hist = []
     for k in range(n_steps):
         t = k * dt_min
-        F_208 = 356.85 * (1.08 if 25.0 <= t < 140.0 else 1.0)
-        T_in_1 = 70.0 + (3.5 if t >= 25.0 else 0.0)
-        w_ClO4_208 = PFD_MG_CLO4["w_ClO4_208_ppm"] + (650.0 if t >= 80.0 else 0.0)
+        _in_feed_step = (t >= 25.0) if feed_step_sustained else (25.0 <= t < 140.0)
+        F_208 = 356.85 * (1.0 + (feed_step_frac if _in_feed_step else 0.0)) * (1.0 + _nF[k])
+        T_in_1 = 70.0 + (3.5 if t >= 25.0 else 0.0) + _nT[k]
+        w_ClO4_208 = (PFD_MG_CLO4["w_ClO4_208_ppm"] + (clo4_step_ppm if t >= 80.0 else 0.0)) * (1.0 + _nCl[k])
         w_Mg_208 = PFD_MG_CLO4["w_Mg_208_ppm"]
         F_234 = 21.33
         F_pre = F_208 + F_234
@@ -1298,6 +1316,11 @@ def simular_desde_ventana_operacion(
     use_AIC3522: bool | None = None,
     use_slave_PIRCAL: bool | None = None,
     tuning_mode: str = "TL_damped",
+    feed_step_frac: float = 0.08,
+    feed_step_sustained: bool = False,
+    clo4_step_ppm: float = 650.0,
+    include_ou_noise: bool = False,
+    noise_seed: int = 42,
 ):
     """Conecta la Ventana de Operación (DPBE·MSMPR) con los lazos de control PID y verifica KPIs.
 
@@ -1342,6 +1365,11 @@ def simular_desde_ventana_operacion(
         alpha_nom=alpha_nom,
         alpha_min=alpha_min,
         alpha_max=alpha_max,
+        feed_step_frac=feed_step_frac,
+        feed_step_sustained=feed_step_sustained,
+        clo4_step_ppm=clo4_step_ppm,
+        include_ou_noise=include_ou_noise,
+        noise_seed=noise_seed,
     )
 
     # Verificación hidráulica de inventario en B3520 (LSL = 20 %)
@@ -1407,3 +1435,338 @@ def simular_desde_ventana_operacion(
         ),
     }
     return df, resumen
+
+
+# === INTEGRACION MODELO_CRISTALIZADOR_SOLUBILIDAD (30-NOV-2026) ===
+
+MECANISMOS_CLO4_SQM = {
+    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-11-30)",
+    "D50_ref_um": 537.33,
+    "C_ClO4_MLK_ref_g_L": 4.00,
+    "eta_f_base": 0.70,
+    "eta_ads": 0.30,
+    "f_cavidad": 0.80,
+    "pelicula_antes_ppm_ref": 169.94,
+    "cavidades_antes_ppm_ref": 203.93,
+    "adsorbido_antes_ppm_ref": 14.56,
+    "oclusion_ppm_ref": 12.12,
+    "red_cristalina_ppm_ref": 8.41,
+    "eta_refinacion_6000": 0.899,
+    "sigma_ZM_KClO4": 0.09,
+    "T_disparo_histeresis_C": 40.5,
+    "T_flush_redisolucion_C": 45.0,
+}
+
+REGIMENES_CSD_ESTRELLA = {
+    "0.8": {
+        "f_ClO4_entrada": 0.8,
+        "factible": True,
+        "recomendado": {
+            "D_nom_t_h": 15.0,
+            "T1_sp_C": 60.0,
+            "T2_sp_C": 40.0,
+            "D50_A3210_um": 558.57,
+            "ClO4_incorporado_ppm": 17.72,
+            "ClO4_refinado_ppm": 23.95,
+            "perdida_produccion_pct": -9.54,
+            "holgura_KClO4_C": -0.22,
+        },
+        "malla": [
+            {"D_t_h": 0.00, "T1_C": 64.0, "T2_C": 40.0, "D50_um": 564.50, "ClO4_inc_ppm": 18.99, "ClO4_ref_ppm": 26.05, "perdida_prod_pct": -21.21, "holgura_C": -1.64},
+            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 40.0, "D50_um": 558.57, "ClO4_inc_ppm": 17.72, "ClO4_ref_ppm": 23.95, "perdida_prod_pct": -9.54, "holgura_C": -0.22},
+            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.60, "ClO4_inc_ppm": 16.57, "ClO4_ref_ppm": 22.80, "perdida_prod_pct": 0.00, "holgura_C": 1.91},
+        ],
+    },
+    "1.0": {
+        "f_ClO4_entrada": 1.0,
+        "factible": True,
+        "recomendado": {
+            "D_nom_t_h": 15.0,
+            "T1_sp_C": 60.0,
+            "T2_sp_C": 42.0,
+            "D50_A3210_um": 557.21,
+            "ClO4_incorporado_ppm": 21.55,
+            "ClO4_refinado_ppm": 29.20,
+            "perdida_produccion_pct": -2.43,
+            "holgura_KClO4_C": -2.37,
+        },
+        "malla": [
+            {"D_t_h": 0.00, "T1_C": 64.0, "T2_C": 46.0, "D50_um": 561.00, "ClO4_inc_ppm": 22.04, "ClO4_ref_ppm": 30.26, "perdida_prod_pct": -1.34, "holgura_C": -1.73},
+            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.21, "ClO4_inc_ppm": 21.55, "ClO4_ref_ppm": 29.20, "perdida_prod_pct": -2.43, "holgura_C": -2.37},
+            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_inc_ppm": 20.65, "ClO4_ref_ppm": 28.46, "perdida_prod_pct": 0.00, "holgura_C": -2.33},
+        ],
+    },
+    "1.2": {
+        "f_ClO4_entrada": 1.2,
+        "factible": False,
+        "recomendado": None,
+        "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6; exige purga obligatoria AIC 3522 -> FV 3522.",
+    },
+}
+
+ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM = {
+    "fuente": "Cristalizador_SQM.ipynb §9.3 y §9.5 (30-nov-2026)",
+    "setpoint_base": {"D_t_h": 15.0, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.21, "ClO4_ref_ppm": 29.20},
+    "dilucion_menos_2_t_h_ref_ppm": 172.14,
+    "dilucion_menos_5_t_h_ref_ppm": 184.49,
+    "ClO4_entrada_x1_2_ref_ppm": 368.15,
+    "ClO4_entrada_x0_8_ref_ppm": 23.40,
+    "escalon_alim_mas_10pct_crudo_ppm": 1729.92,
+    "escalon_alim_mas_10pct_t63_h": 2.93,
+}
+
+
+def desglosar_clo4_5_mecanismos(
+    C_ClO4_MLK_g_L: float = 4.00,
+    d50_um: float = 537.33,
+    coprecip_ppm: float = 0.0,
+    agua_lav_ratio: float = 1.0,
+    eta_refinacion: float = 0.899,
+) -> dict:
+    """Desglosa ClO4- en crudo (lavado) y refinado según los 5 mecanismos de Cristalizador_SQM.ipynb §8.2."""
+    m = MECANISMOS_CLO4_SQM
+    c_ratio = max(float(C_ClO4_MLK_g_L), 0.0) / m["C_ClO4_MLK_ref_g_L"]
+    area_ratio = m["D50_ref_um"] / max(float(d50_um), 200.0)
+    surf_scale = c_ratio * area_ratio
+
+    eta_f = 1.0 - (1.0 - m["eta_f_base"]) ** max(float(agua_lav_ratio), 0.0)
+    eta_ads = m["eta_ads"]
+
+    pelicula_antes = m["pelicula_antes_ppm_ref"] * surf_scale
+    cavidades_antes = m["cavidades_antes_ppm_ref"] * surf_scale
+    adsorbido_antes = m["adsorbido_antes_ppm_ref"] * surf_scale
+    oclusion = m["oclusion_ppm_ref"] * c_ratio
+    red = m["red_cristalina_ppm_ref"] * c_ratio
+    cap_disol_ppm = 560.0 * max(float(agua_lav_ratio), 0.0)
+    coprec_despues = max(float(coprecip_ppm) - cap_disol_ppm, 0.0) if coprecip_ppm > 0.0 else 0.0
+
+    pelicula_desp = pelicula_antes * (1.0 - eta_f)
+    cavidades_desp = cavidades_antes
+    adsorbido_desp = adsorbido_antes * (1.0 - eta_ads)
+
+    crudo = pelicula_desp + cavidades_desp + adsorbido_desp + oclusion + red + coprec_despues
+    refinado = crudo * (1.0 - float(eta_refinacion))
+    return {
+        "licor_retenido_pelicula_ppm": round(pelicula_desp, 2),
+        "licor_cavidades_ppm": round(cavidades_desp, 2),
+        "adsorbido_ppm": round(adsorbido_desp, 2),
+        "oclusion_ppm": round(oclusion, 2),
+        "red_cristalina_ppm": round(red, 2),
+        "coprecipitado_ppm": round(coprec_despues, 2),
+        "crudo_lavado_ppm": round(crudo, 2),
+        "refinado_esperado_ppm": round(refinado, 2),
+        "pct_cavidades_en_crudo": round(100.0 * cavidades_desp / max(crudo, 1e-9), 2),
+    }
+
+
+def seleccionar_regimen_ventana(
+    f_ClO4_entrada: float = 1.0,
+    ventana=None,
+    D_obj_t_h: float = 15.0,
+) -> dict:
+    """Setpoint scheduling multi-régimen basado en la tabla CSD*(D, T, R) de Cristalizador_SQM.ipynb §9.6."""
+    base = cargar_ventana_operacion(ventana)
+    f = float(f_ClO4_entrada)
+    out = dict(base)
+    out["D_nom_t_h"] = float(D_obj_t_h)
+
+    if f <= 0.85:
+        reg = REGIMENES_CSD_ESTRELLA["0.8"]["recomendado"]
+        out.update({
+            "T1_sp_C": reg["T1_sp_C"],
+            "T2_sp_C": reg["T2_sp_C"],
+            "T1_range_C": [57.0, 61.8],
+            "T2_range_C": [38.5, 43.0],
+            "D_nom_t_h": reg["D_nom_t_h"],
+            "R_nom": 0.80,
+            "alpha_nom": 0.20,
+            "regimen_activo": "f_ClO4_0.8_alta_produccion",
+            "accion_supervisora": "optimizar_produccion_T2_40C",
+            "purga_forzada": False,
+            "ganancia_produccion_modelo_pct": -reg["perdida_produccion_pct"],
+        })
+    elif f <= 1.05:
+        reg = REGIMENES_CSD_ESTRELLA["1.0"]["recomendado"]
+        out.update({
+            "T1_sp_C": reg["T1_sp_C"],
+            "T2_sp_C": reg["T2_sp_C"],
+            "T1_range_C": [57.0, 61.8],
+            "T2_range_C": [40.0, 45.0],
+            "D_nom_t_h": reg["D_nom_t_h"],
+            "R_nom": 0.80,
+            "alpha_nom": 0.20,
+            "regimen_activo": "f_ClO4_1.0_nominal",
+            "accion_supervisora": "operacion_nominal_60_42C",
+            "purga_forzada": False,
+            "ganancia_produccion_modelo_pct": -reg["perdida_produccion_pct"],
+        })
+    else:
+        out.update({
+            "T1_sp_C": 60.0,
+            "T2_sp_C": 44.0,
+            "T1_range_C": [57.0, 61.8],
+            "T2_range_C": [42.0, 46.0],
+            "D_nom_t_h": max(float(D_obj_t_h), 15.0),
+            "R_nom": 0.68,
+            "alpha_nom": 0.32,
+            "regimen_activo": "f_ClO4_1.2_infactible_sin_purga",
+            "accion_supervisora": "purga_obligatoria_AIC3522",
+            "purga_forzada": True,
+            "ganancia_produccion_modelo_pct": 0.0,
+        })
+    return out
+
+
+class AntiHysteresisKClO4:
+    """Supervisor anti-histéresis de KClO4 en A3210 (Cristalizador_SQM.ipynb §8.3).
+
+    Comanda una secuencia de recuperación térmica (thermal flush) a T2_flush_C = 45.0 °C (holgura > 0)
+    cuando A3210 cruza la zona metaestable, evitando que el KClO4 continúe creciendo al volver a 42 °C.
+    """
+
+    def __init__(
+        self,
+        T2_nom_C: float = 42.0,
+        T2_trigger_C: float = 40.5,
+        T2_flush_C: float = 45.0,
+        sigma_ZM: float = 0.09,
+        T_sat_KClO4_C: float = 44.3,
+    ):
+        self.T2_nom_C = float(T2_nom_C)
+        self.T2_trigger_C = float(T2_trigger_C)
+        self.T2_flush_C = float(T2_flush_C)
+        self.sigma_ZM = float(sigma_ZM)
+        self.T_sat_KClO4_C = float(T_sat_KClO4_C)
+        self.nucleated = False
+        self.flush_active = False
+        self.flush_count = 0
+
+    def step(self, T2_C: float, sigma_KClO4: float, kclo4_solid_ppm: float, enable_flush: bool = True) -> float:
+        if (sigma_KClO4 >= self.sigma_ZM) or (T2_C <= self.T2_trigger_C and sigma_KClO4 > 0.04):
+            self.nucleated = True
+            if enable_flush and not self.flush_active:
+                self.flush_active = True
+                self.flush_count += 1
+        if self.nucleated and kclo4_solid_ppm <= 1.0 and T2_C >= self.T_sat_KClO4_C:
+            self.nucleated = False
+            self.flush_active = False
+        if enable_flush and self.flush_active:
+            return self.T2_flush_C
+        return self.T2_nom_C
+
+
+def simular_protocolo_antihisteresis_kclo4(
+    enable_flush: bool = True,
+    T2_nom_C: float = 42.0,
+    T2_dip_C: float = 39.5,
+    T2_flush_C: float = 45.0,
+    duration_min: float = 240.0,
+    dt_min: float = 0.25,
+) -> tuple:
+    """Evalúa una caída transitoria en A3210 (t=30..50 min) con y sin thermal flush a 45.0 °C."""
+    n_steps = int(duration_min / dt_min)
+    sup = AntiHysteresisKClO4(T2_nom_C=T2_nom_C, T2_flush_C=T2_flush_C)
+    T2 = float(T2_nom_C)
+    kclo4_solid_ppm = 0.0
+    T_sat_C = 44.3
+    hist = []
+    for k in range(n_steps):
+        t = k * dt_min
+        sigma_kclo4 = 0.020 * (T_sat_C - T2)
+        T2_cmd = sup.step(T2, sigma_kclo4, kclo4_solid_ppm, enable_flush=enable_flush)
+        T2_target = T2_dip_C if (30.0 <= t < 50.0) else T2_cmd
+        T2 += (dt_min / 6.0) * (T2_target - T2)
+
+        if sup.nucleated:
+            if sigma_kclo4 > 0.0:
+                kclo4_eq = min(2172.0, 2172.0 * (sigma_kclo4 / 0.09))
+                kclo4_solid_ppm += (dt_min / 12.0) * (kclo4_eq - kclo4_solid_ppm)
+            else:
+                kclo4_solid_ppm = max(0.0, kclo4_solid_ppm - 140.0 * abs(sigma_kclo4) * dt_min * 8.0)
+
+        desg = desglosar_clo4_5_mecanismos(
+            C_ClO4_MLK_g_L=4.00,
+            d50_um=557.0,
+            coprecip_ppm=kclo4_solid_ppm * (99.45 / 138.55),
+        )
+        hist.append({
+            "t_min": t,
+            "T2_C": T2,
+            "T2_cmd_C": T2_cmd,
+            "P_vac2_bar": vac_P(T2, 2),
+            "sigma_KClO4": sigma_kclo4,
+            "holgura_C": T2 - T_sat_C,
+            "nucleated": sup.nucleated,
+            "flush_active": sup.flush_active,
+            "kclo4_solid_ppm": kclo4_solid_ppm,
+            "ppm_ClO4_crudo": desg["crudo_lavado_ppm"],
+            "ppm_ClO4_ref": desg["refinado_esperado_ppm"],
+        })
+    df = pd.DataFrame(hist)
+    res = {
+        "enable_flush": bool(enable_flush),
+        "flush_activaciones": int(sup.flush_count),
+        "T2_max_C": round(float(df["T2_C"].max()), 2),
+        "T2_end_C": round(float(df["T2_C"].iloc[-1]), 2),
+        "kclo4_solid_max_ppm": round(float(df["kclo4_solid_ppm"].max()), 1),
+        "kclo4_solid_end_ppm": round(float(df["kclo4_solid_ppm"].iloc[-1]), 2),
+        "ppm_ClO4_ref_max": round(float(df["ppm_ClO4_ref"].max()), 2),
+        "ppm_ClO4_ref_end": round(float(df["ppm_ClO4_ref"].iloc[-1]), 2),
+        "recuperado_bajo_40ppm": bool(df["ppm_ClO4_ref"].iloc[-1] < 40.0 and df["kclo4_solid_ppm"].iloc[-1] <= 1.0),
+    }
+    return df, res
+
+
+def calcular_bandas_dinamicas_lazo(
+    ventana=None,
+    *,
+    duration_min: float = 300.0,
+    dt_min: float = 0.05,
+    feed_step_frac: float = 0.10,
+    seed: int = 42,
+) -> dict:
+    """Calcula bandas dinámicas reales del lazo PID (p05-p95) bajo ruido OU + escalón alimentación +10 %."""
+    v = cargar_ventana_operacion(ventana)
+    df, res = simular_desde_ventana_operacion(
+        v,
+        duration_min=duration_min,
+        dt_min=dt_min,
+        feed_step_frac=feed_step_frac,
+        feed_step_sustained=True,
+        include_ou_noise=True,
+        noise_seed=seed,
+    )
+    D_nom = float(v["D_nom_t_h"])
+    f303 = df["F_303_actual_t_h"].values
+    t1 = df["T1_C"].values
+    t2 = df["T2_C"].values
+    f_clo4_eff = df["w_ClO4_1_ppm"].values / 3468.0
+    desg_max = desglosar_clo4_5_mecanismos(
+        C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].max()),
+        d50_um=float(df["d50_2_um"].min()),
+        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].max() - 4.50, 0.0) * 82.0),
+    )
+    desg_end = desglosar_clo4_5_mecanismos(
+        C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].iloc[-1]),
+        d50_um=float(df["d50_2_um"].iloc[-1]),
+        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].iloc[-1] - 4.50, 0.0) * 82.0),
+    )
+    err_firc = np.abs(df["F_303_sp_t_h"].values - f303)
+    return {
+        "escenario_prueba": f"Ruido OU (tau_c=10 min) + escalon alim +{int(round(100*feed_step_frac))}% sostenido + T_in +3.5 C + ClO4 +650 ppm",
+        "D_nom_t_h": round(D_nom, 2),
+        "D_p05_p95_t_h": [round(float(np.percentile(f303, 5)), 2), round(float(np.percentile(f303, 95)), 2)],
+        "error_seguimiento_FIRC_p95_t_h": round(float(np.percentile(err_firc, 95)), 3),
+        "excursion_dilucion_p95_t_h": round(float(np.percentile(np.abs(f303 - D_nom), 95)), 2),
+        "T1_p05_p95_C": [round(float(np.percentile(t1, 5)), 2), round(float(np.percentile(t1, 95)), 2)],
+        "T2_p05_p95_C": [round(float(np.percentile(t2, 5)), 2), round(float(np.percentile(t2, 95)), 2)],
+        "f_ClO4_entrada_ef_p95": round(float(np.percentile(f_clo4_eff, 95)), 3),
+        "ppm_ClO4_ref_max_6000": res["ppm_ClO4_max_6000"],
+        "ppm_ClO4_ref_5mec_max": desg_max["refinado_esperado_ppm"],
+        "ppm_ClO4_ref_5mec_end": desg_end["refinado_esperado_ppm"],
+        "pct_cavidades_crudo_end": desg_end["pct_cavidades_en_crudo"],
+        "pct_tiempo_ClO4_ok": res["pct_tiempo_ClO4_ok"],
+        "nivel_min_B3520_pct": res["nivel_min_B3520_pct"],
+        "pct_tiempo_LSL_B3520": res["pct_tiempo_LSL_B3520"],
+        "cumple_kpi_alim_10pct": bool(res["pct_tiempo_ClO4_ok"] == 100.0 and desg_max["refinado_esperado_ppm"] < 40.0),
+    }
