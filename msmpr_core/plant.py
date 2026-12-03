@@ -370,6 +370,9 @@ def simulate_plant_npt3_calibrated(
     clo4_step_ppm=650.0,      # Escalón de ClO4- en alimentación SSK [ppm]
     include_ou_noise=False,   # True: ruido coloreado Ornstein-Uhlenbeck (tau_c=10 min)
     noise_seed=42,            # Semilla reproducible para ruido OU
+    C_ClO4_sat_g_L=4.50,      # Umbral de saturación KClO4 en B3520 a T2_ref=40 °C [g/L]
+    T2_sat_slope_g_L_C=0.0,   # Sensibilidad dCsat/dT2 [g/(L·°C)] (0.14 al llamar desde ventana)
+    sigma_KNO3_min=None,      # Piso de sobresaturación KNO3 para override de sobre-dilución
     *,
     use_AIC3255=None,  # alias DEPRECADO de use_AIC3522 (tag antiguo)
 ):
@@ -499,6 +502,9 @@ def simulate_plant_npt3_calibrated(
             R_eff = R_0
 
         F_303_sp = np.clip(F_pre * R_eff, F_303_min, F_303_max)
+        if sigma_KNO3_min is not None and not math.isnan(sigma1) and sigma1 < sigma_KNO3_min:
+            _scale_ov = max(0.0, min(1.0, sigma1 / max(sigma_KNO3_min, 1e-6)))
+            F_303_sp = F_303_min + (F_303_sp - F_303_min) * _scale_ov
         pid_FIRC3103.sp = F_303_sp
         valve_cmd = pid_FIRC3103.step(sens_FIRC3103.read(F_303_actual), dt_min)
         F_303_actual += (dt_min / 0.133) * (valve_cmd - F_303_actual)
@@ -573,7 +579,8 @@ def simulate_plant_npt3_calibrated(
         C_ClO4_B3520 += (dt_min / 24.0) * (C_ClO4_in_eq - C_ClO4_B3520)
         C_Mg_B3520 += (dt_min / 24.0) * (C_Mg_in_eq - C_Mg_B3520)
 
-        coprecip_ppm = max(C_ClO4_B3520 - 4.50, 0.0) * 82.0
+        C_sat_eff_b3520 = max(C_ClO4_sat_g_L + T2_sat_slope_g_L_C * (T2 - 40.0), 1.0)
+        coprecip_ppm = max(C_ClO4_B3520 - C_sat_eff_b3520, 0.0) * 82.0
         moisture_17 = 0.050 * (D50_2N / max(d50_2, d50_floor)) ** 0.65
         w_ClO4_lav_3000 = PFD_MG_CLO4["wL_ClO4_lav_3000_ppm"] * (C_ClO4_B3520 / 4.00)
         w_Mg_lav_3000 = PFD_MG_CLO4["wL_Mg_lav_3000_ppm"] * (C_Mg_B3520 / PFD_MG_CLO4["C_Mg_MLK_lab_g_L"])
@@ -1370,6 +1377,9 @@ def simular_desde_ventana_operacion(
         clo4_step_ppm=clo4_step_ppm,
         include_ou_noise=include_ou_noise,
         noise_seed=noise_seed,
+        C_ClO4_sat_g_L=float(v["C_ClO4_sat_g_L"]),
+        T2_sat_slope_g_L_C=float(v.get("T2_sat_slope_g_L_C", 0.14)),
+        sigma_KNO3_min=float(v["sigma_KNO3_min"]) if v.get("sigma_KNO3_min") is not None else None,
     )
 
     # Verificación hidráulica de inventario en B3520 (LSL = 20 %)
@@ -1662,13 +1672,16 @@ def simular_protocolo_antihisteresis_kclo4(
     T2_flush_C: float = 45.0,
     duration_min: float = 240.0,
     dt_min: float = 0.25,
+    C_ClO4_MLK_g_L: float = 4.00,
+    d50_um: float = 557.21,
+    T_sat_C: float = 44.3,
 ) -> tuple:
     """Evalúa una caída transitoria en A3210 (t=30..50 min) con y sin thermal flush a 45.0 °C."""
     n_steps = int(duration_min / dt_min)
     sup = AntiHysteresisKClO4(T2_nom_C=T2_nom_C, T2_flush_C=T2_flush_C)
     T2 = float(T2_nom_C)
     kclo4_solid_ppm = 0.0
-    T_sat_C = 44.3
+    T_sat_C = float(T_sat_C)
     hist = []
     for k in range(n_steps):
         t = k * dt_min
@@ -1685,8 +1698,8 @@ def simular_protocolo_antihisteresis_kclo4(
                 kclo4_solid_ppm = max(0.0, kclo4_solid_ppm - 140.0 * abs(sigma_kclo4) * dt_min * 8.0)
 
         desg = desglosar_clo4_5_mecanismos(
-            C_ClO4_MLK_g_L=4.00,
-            d50_um=557.0,
+            C_ClO4_MLK_g_L=float(C_ClO4_MLK_g_L),
+            d50_um=float(d50_um),
             coprecip_ppm=kclo4_solid_ppm * (99.45 / 138.55),
         )
         hist.append({
@@ -1744,12 +1757,12 @@ def calcular_bandas_dinamicas_lazo(
     desg_max = desglosar_clo4_5_mecanismos(
         C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].max()),
         d50_um=float(df["d50_2_um"].min()),
-        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].max() - 4.50, 0.0) * 82.0),
+        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].max() - float(v["C_ClO4_sat_g_L"]), 0.0) * 82.0),
     )
     desg_end = desglosar_clo4_5_mecanismos(
         C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].iloc[-1]),
         d50_um=float(df["d50_2_um"].iloc[-1]),
-        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].iloc[-1] - 4.50, 0.0) * 82.0),
+        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].iloc[-1] - float(v["C_ClO4_sat_g_L"]), 0.0) * 82.0),
     )
     err_firc = np.abs(df["F_303_sp_t_h"].values - f303)
     return {
