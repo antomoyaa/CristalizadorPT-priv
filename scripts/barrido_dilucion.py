@@ -4,7 +4,13 @@ Uso: python scripts/barrido_dilucion.py
 Escenarios: nominal (t < 40 min), ClO4- +550 ppm en SSK (t = 40-140 min), Mg2+ +35 % en SSK (t >= 140 min).
 La pérdida de KNO3 usa el coeficiente 0,42 t/h por t/h de agua sobre el nominal (placeholder del modelo).
 """
+from pathlib import Path
+import sys
 import warnings
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import pandas as pd

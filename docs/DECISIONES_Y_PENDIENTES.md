@@ -1,6 +1,6 @@
 # Decisiones de Diseño de Control y Pendientes de Planta (NPT-3, SQM)
 
-Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`117 passed, 2 skipped` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
+Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`134 passed, 2 skipped (136 passed con CALIBRACION_NB y PARETO_NB)` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
 
 ---
 
@@ -35,3 +35,9 @@
 | **Calibración cinética ($k_G, k_B, K_d$)** | Placeholders (`params.placeholders()`) | Ensayos sembrados y calibración (`estimacion-parametros`) | `params.apply_calibration` |
 | **Resolución `DIRCAHL` y ruido PI** | Cuantización $0{,}0002\text{–}0{,}0015$ sólidos; ruido OU $\tau_c = 10\text{ min}$ | Hojas técnicas densímetros + historiador PI | `plant.py`, `control.Ruido` |
 | **Especificación contractual escrita de producto** | $w_{\text{KNO}_3}$ mín., $\text{ClO}_4^-$ máx. $40\text{ ppm}$ (provisional) | SQM por escrito | `config/specs.yaml` |
+
+## Integración Modelo_Cristalizador_Solubilidad (2026-12-04)
+
+- `config/ventana_operacion.json` lee dinámicamente `Cristalizador_SQM.ipynb` (5 mecanismos + placeholder Mg `70,4849 ppm/(g/L)`, `CSD*(D, T, R)` y benchmark OU §9.7).
+- Con lazo de purga `AIC 3522` (`f_ClO4 = 0,8`) se desbloquea `15,0 t/h; 60/42 °C` (`holgura +1,88 °C`); sin purga el modelo cae a `27,14 t/h; 56/40 °C` y `36,87 % > 40 ppm` bajo ruido OU.
+- Incorporado supervisor anti-histéresis `AntiHysteresisKClO4` (*thermal flush* `45,0 °C`: `51,81 → 27,89 ppm`) y auditoría OAT `17/17 OK` (`scripts/auditar_sensibilidad_pid.py`).

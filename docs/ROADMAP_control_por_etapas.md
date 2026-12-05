@@ -53,7 +53,7 @@ Como el volumen del cristalizador ($V$) es un proceso integrador sin estado esta
 
 ## Etapa 5 — Prealimentación Dinámica, *Override* de Sobresaturación y Régimen Sostenible (`COMPLETADO`)
 
-Implementado en `msmpr_core/control.py`, `msmpr_core/dpbe.py`, `msmpr_core/plant.py`, `msmpr_core/params.py` y `msmpr_core/replay.py` (**117 tests unitarios en verde**):
+Implementado en `msmpr_core/control.py`, `msmpr_core/dpbe.py`, `msmpr_core/plant.py`, `msmpr_core/params.py` y `msmpr_core/replay.py` (**134 tests unitarios (136 con CALIBRACION_NB/PARETO_NB) en verde**):
 
 1. **Compensador *Lead-Lag* (`LeadLagCompensator`):** Discretización implícita incondicionalmente estable para sincronizar la acción anticipativa de `AIT 3105 → FFIC 3102` con el tiempo de residencia hidráulico entre `B2510` y `A3110`.
 2. **Selector *Override* de Sobresaturación (`supersaturation_override_limit`):** Límite superior $R_{\max,\sigma}$ en `FFIC 3102` que garantiza $C_{\text{mix}} = C_{\text{in}}/(1+R) \ge (1+\sigma_{\min})C^*$, evitando la redisolución del lecho cristalino y derivando el exceso de carga de $\text{ClO}_4^-$ hacia `AIC 3522 → FV 3522`.
