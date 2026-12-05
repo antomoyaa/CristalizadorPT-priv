@@ -1450,7 +1450,7 @@ def simular_desde_ventana_operacion(
 # === INTEGRACION MODELO_CRISTALIZADOR_SOLUBILIDAD (30-NOV-2026) ===
 
 MECANISMOS_CLO4_SQM = {
-    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-11-30)",
+    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-12-04)",
     "D50_ref_um": 537.33,
     "C_ClO4_MLK_ref_g_L": 4.00,
     "eta_f_base": 0.70,
@@ -1465,6 +1465,22 @@ MECANISMOS_CLO4_SQM = {
     "sigma_ZM_KClO4": 0.09,
     "T_disparo_histeresis_C": 40.5,
     "T_flush_redisolucion_C": 45.0,
+    "Mg_ref_A3110_g_L": 28.5036,
+    "Mg_ref_A3210_g_L": 35.4390,
+    "beta_Mg_crudo_ppm_per_g_kg": 1480.1834,
+    "sens_Mg_licor_ppm_per_g_L": 70.4849,
+}
+
+PERTURBACION_REAL_SSK_SQM = {
+    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h)",
+    "cv_conc": 0.044,
+    "tc_conc_h": 3.2,
+    "cv_ClO4": 0.115,
+    "tc_ClO4_h": 12.3,
+    "sin_purga_solo_lazo_dil_pct_gt40": 36.87,
+    "sin_purga_solo_lazo_dil_pct_coprec": 40.15,
+    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13,
+    "mejora_eficiencia_solo_lazo_dil_pct": 0.55,
 }
 
 REGIMENES_CSD_ESTRELLA = {
@@ -1474,55 +1490,53 @@ REGIMENES_CSD_ESTRELLA = {
         "recomendado": {
             "D_nom_t_h": 15.0,
             "T1_sp_C": 60.0,
-            "T2_sp_C": 40.0,
-            "D50_A3210_um": 558.57,
-            "ClO4_incorporado_ppm": 17.72,
-            "ClO4_refinado_ppm": 23.95,
-            "perdida_produccion_pct": -9.54,
-            "holgura_KClO4_C": -0.22,
+            "T2_sp_C": 42.0,
+            "D50_A3210_um": 557.28,
+            "ClO4_incorporado_ppm": 17.32,
+            "ClO4_refinado_ppm": 35.41,
+            "perdida_produccion_pct": -2.43,
+            "holgura_KClO4_C": 1.88,
         },
         "malla": [
-            {"D_t_h": 0.00, "T1_C": 64.0, "T2_C": 40.0, "D50_um": 564.50, "ClO4_inc_ppm": 18.99, "ClO4_ref_ppm": 26.05, "perdida_prod_pct": -21.21, "holgura_C": -1.64},
-            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 40.0, "D50_um": 558.57, "ClO4_inc_ppm": 17.72, "ClO4_ref_ppm": 23.95, "perdida_prod_pct": -9.54, "holgura_C": -0.22},
-            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.60, "ClO4_inc_ppm": 16.57, "ClO4_ref_ppm": 22.80, "perdida_prod_pct": 0.00, "holgura_C": 1.91},
+            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.28, "ClO4_inc_ppm": 17.32, "ClO4_ref_ppm": 35.41, "perdida_prod_pct": -2.43, "holgura_C": 1.88},
+            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.60, "ClO4_inc_ppm": 16.57, "ClO4_ref_ppm": 23.00, "perdida_prod_pct": 0.00, "holgura_C": 1.91},
         ],
     },
     "1.0": {
         "f_ClO4_entrada": 1.0,
         "factible": True,
         "recomendado": {
-            "D_nom_t_h": 15.0,
-            "T1_sp_C": 60.0,
-            "T2_sp_C": 42.0,
-            "D50_A3210_um": 557.21,
-            "ClO4_incorporado_ppm": 21.55,
-            "ClO4_refinado_ppm": 29.20,
-            "perdida_produccion_pct": -2.43,
-            "holgura_KClO4_C": -2.37,
+            "D_nom_t_h": 27.14,
+            "T1_sp_C": 56.0,
+            "T2_sp_C": 40.0,
+            "D50_A3210_um": 545.54,
+            "ClO4_incorporado_ppm": 20.65,
+            "ClO4_refinado_ppm": 28.49,
+            "perdida_produccion_pct": 0.00,
+            "holgura_KClO4_C": -2.33,
         },
         "malla": [
-            {"D_t_h": 0.00, "T1_C": 64.0, "T2_C": 46.0, "D50_um": 561.00, "ClO4_inc_ppm": 22.04, "ClO4_ref_ppm": 30.26, "perdida_prod_pct": -1.34, "holgura_C": -1.73},
-            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.21, "ClO4_inc_ppm": 21.55, "ClO4_ref_ppm": 29.20, "perdida_prod_pct": -2.43, "holgura_C": -2.37},
-            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_inc_ppm": 20.65, "ClO4_ref_ppm": 28.46, "perdida_prod_pct": 0.00, "holgura_C": -2.33},
+            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_inc_ppm": 20.65, "ClO4_ref_ppm": 28.49, "perdida_prod_pct": 0.00, "holgura_C": -2.33},
         ],
     },
     "1.2": {
         "f_ClO4_entrada": 1.2,
         "factible": False,
         "recomendado": None,
-        "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6; exige purga obligatoria AIC 3522 -> FV 3522.",
+        "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6 (4-dic-2026); exige purga obligatoria AIC 3522 -> FV 3522.",
     },
 }
 
 ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM = {
-    "fuente": "Cristalizador_SQM.ipynb §9.3 y §9.5 (30-nov-2026)",
-    "setpoint_base": {"D_t_h": 15.0, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.21, "ClO4_ref_ppm": 29.20},
-    "dilucion_menos_2_t_h_ref_ppm": 172.14,
-    "dilucion_menos_5_t_h_ref_ppm": 184.49,
-    "ClO4_entrada_x1_2_ref_ppm": 368.15,
-    "ClO4_entrada_x0_8_ref_ppm": 23.40,
-    "escalon_alim_mas_10pct_crudo_ppm": 1729.92,
-    "escalon_alim_mas_10pct_t63_h": 2.93,
+    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 (4-dic-2026)",
+    "setpoint_sin_purga": {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_ref_ppm": 28.49},
+    "setpoint_con_purga_f08": {"D_t_h": 15.0, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.28, "ClO4_ref_ppm": 35.41, "holgura_C": 1.88},
+    "dilucion_menos_2_t_h_ref_ppm": 178.50,
+    "dilucion_menos_5_t_h_ref_ppm": 194.70,
+    "ClO4_entrada_x1_2_ref_ppm": 379.42,
+    "ClO4_entrada_x0_8_ref_ppm": 23.00,
+    "escalon_alim_mas_10pct_crudo_ppm": 1765.96,
+    "escalon_alim_mas_10pct_t63_h": 2.92,
 }
 
 
@@ -1532,6 +1546,7 @@ def desglosar_clo4_5_mecanismos(
     coprecip_ppm: float = 0.0,
     agua_lav_ratio: float = 1.0,
     eta_refinacion: float = 0.899,
+    C_Mg_MLK_g_L: float | None = None,
 ) -> dict:
     """Desglosa ClO4- en crudo (lavado) y refinado según los 5 mecanismos de Cristalizador_SQM.ipynb §8.2."""
     m = MECANISMOS_CLO4_SQM
@@ -1554,7 +1569,9 @@ def desglosar_clo4_5_mecanismos(
     cavidades_desp = cavidades_antes
     adsorbido_desp = adsorbido_antes * (1.0 - eta_ads)
 
-    crudo = pelicula_desp + cavidades_desp + adsorbido_desp + oclusion + red + coprec_despues
+    crudo_sin_mg = pelicula_desp + cavidades_desp + adsorbido_desp + oclusion + red + coprec_despues
+    delta_mg_ppm = 0.0 if C_Mg_MLK_g_L is None else m["sens_Mg_licor_ppm_per_g_L"] * (float(C_Mg_MLK_g_L) - m["Mg_ref_A3210_g_L"])
+    crudo = max(crudo_sin_mg + delta_mg_ppm, 0.0)
     refinado = crudo * (1.0 - float(eta_refinacion))
     return {
         "licor_retenido_pelicula_ppm": round(pelicula_desp, 2),
@@ -1563,6 +1580,7 @@ def desglosar_clo4_5_mecanismos(
         "oclusion_ppm": round(oclusion, 2),
         "red_cristalina_ppm": round(red, 2),
         "coprecipitado_ppm": round(coprec_despues, 2),
+        "correccion_Mg_ppm": round(crudo - crudo_sin_mg, 2),
         "crudo_lavado_ppm": round(crudo, 2),
         "refinado_esperado_ppm": round(refinado, 2),
         "pct_cavidades_en_crudo": round(100.0 * cavidades_desp / max(crudo, 1e-9), 2),
@@ -1572,13 +1590,17 @@ def desglosar_clo4_5_mecanismos(
 def seleccionar_regimen_ventana(
     f_ClO4_entrada: float = 1.0,
     ventana=None,
-    D_obj_t_h: float = 15.0,
+    D_obj_t_h: float | None = None,
 ) -> dict:
-    """Setpoint scheduling multi-régimen basado en la tabla CSD*(D, T, R) de Cristalizador_SQM.ipynb §9.6."""
+    """Setpoint scheduling multi-régimen basado en CSD*(D, T, R) de Cristalizador_SQM.ipynb §9.6 (4-dic-2026).
+
+    - f_ClO4 <= 0.85 (purga AIC 3522 activa, -20 % ClO4): desbloquea 15.0 t/h, 60/42 C (+2.43 % prod, holgura +1.88 C).
+    - 0.85 < f_ClO4 <= 1.05 (sin reducción de ClO4): solo 27.14 t/h, 56/40 C es factible en la malla con penalización Mg.
+    - f_ClO4 > 1.05: malla infactible -> fuerza purga obligatoria AIC 3522 -> FV 3522.
+    """
     base = cargar_ventana_operacion(ventana)
     f = float(f_ClO4_entrada)
     out = dict(base)
-    out["D_nom_t_h"] = float(D_obj_t_h)
 
     if f <= 0.85:
         reg = REGIMENES_CSD_ESTRELLA["0.8"]["recomendado"]
@@ -1586,12 +1608,12 @@ def seleccionar_regimen_ventana(
             "T1_sp_C": reg["T1_sp_C"],
             "T2_sp_C": reg["T2_sp_C"],
             "T1_range_C": [57.0, 61.8],
-            "T2_range_C": [38.5, 43.0],
-            "D_nom_t_h": reg["D_nom_t_h"],
+            "T2_range_C": [40.0, 45.0],
+            "D_nom_t_h": reg["D_nom_t_h"] if D_obj_t_h is None else float(D_obj_t_h),
             "R_nom": 0.80,
             "alpha_nom": 0.20,
-            "regimen_activo": "f_ClO4_0.8_alta_produccion",
-            "accion_supervisora": "optimizar_produccion_T2_40C",
+            "regimen_activo": "f_ClO4_0.8_con_purga_15th_60_42C",
+            "accion_supervisora": "desbloquear_ahorro_agua_15th_60_42C",
             "purga_forzada": False,
             "ganancia_produccion_modelo_pct": -reg["perdida_produccion_pct"],
         })
@@ -1600,13 +1622,13 @@ def seleccionar_regimen_ventana(
         out.update({
             "T1_sp_C": reg["T1_sp_C"],
             "T2_sp_C": reg["T2_sp_C"],
-            "T1_range_C": [57.0, 61.8],
-            "T2_range_C": [40.0, 45.0],
-            "D_nom_t_h": reg["D_nom_t_h"],
+            "T1_range_C": [53.0, 58.0],
+            "T2_range_C": [38.0, 43.0],
+            "D_nom_t_h": reg["D_nom_t_h"] if D_obj_t_h is None else float(D_obj_t_h),
             "R_nom": 0.80,
             "alpha_nom": 0.20,
-            "regimen_activo": "f_ClO4_1.0_nominal",
-            "accion_supervisora": "operacion_nominal_60_42C",
+            "regimen_activo": "f_ClO4_1.0_sin_reduccion_27th_56_40C",
+            "accion_supervisora": "operacion_conservadora_56_40C_o_activar_purga",
             "purga_forzada": False,
             "ganancia_produccion_modelo_pct": -reg["perdida_produccion_pct"],
         })
@@ -1616,7 +1638,7 @@ def seleccionar_regimen_ventana(
             "T2_sp_C": 44.0,
             "T1_range_C": [57.0, 61.8],
             "T2_range_C": [42.0, 46.0],
-            "D_nom_t_h": max(float(D_obj_t_h), 15.0),
+            "D_nom_t_h": 15.0 if D_obj_t_h is None else max(float(D_obj_t_h), 15.0),
             "R_nom": 0.68,
             "alpha_nom": 0.32,
             "regimen_activo": "f_ClO4_1.2_infactible_sin_purga",

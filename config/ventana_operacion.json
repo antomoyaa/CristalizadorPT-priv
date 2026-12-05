@@ -1,7 +1,7 @@
 {
-  "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb) <-> Control PID NPT-3.",
+  "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb 4-dic-2026) <-> Control PID NPT-3.",
   "fuente_datos_modelo": "notebook:Cristalizador_SQM.ipynb",
-  "modo_operacion": "Setpoint DPBE·MSMPR (15 t/h, 60/42 C; cascada TIR->PIRCAL desactivada por defecto)",
+  "modo_operacion": "Setpoint DPBE·MSMPR con purga AIC 3522 (f_ClO4=0.8 -> 15 t/h, 60/42 C; sin purga cae a 27.14 t/h, 56/40 C)",
   "temp_cascade": false,
   "use_slave_PIRCAL": true,
   "use_AIT3105": true,
@@ -27,7 +27,7 @@
   "C_ClO4_sat_g_L": 4.5,
   "T2_sat_slope_g_L_C": 0.14,
   "ClO4_max_ppm": 40.0,
-  "d50_obj_um": 557.0,
+  "d50_obj_um": 557.28,
   "d50_min_um": 420.0,
   "sigma_KNO3_min": 0.02,
   "B3520_V_m3": 150.0,
@@ -35,6 +35,12 @@
   "B3520_L0_pct": 65.0,
   "B3520_LSL_pct": 20.0,
   "agua_real_ref_t_h": 19.96,
+  "setpoint_sin_purga_modelo": {
+    "D_nom_t_h": 27.14,
+    "T1_sp_C": 56.0,
+    "T2_sp_C": 40.0,
+    "d50_obj_um": 546.0
+  },
   "regimenes_csd_estrella": {
     "0.8": {
       "f_ClO4_entrada": 0.8,
@@ -42,33 +48,23 @@
       "recomendado": {
         "D_nom_t_h": 15.0,
         "T1_sp_C": 60.0,
-        "T2_sp_C": 40.0,
-        "D50_A3210_um": 558.57,
-        "ClO4_incorporado_ppm": 17.72,
-        "ClO4_refinado_ppm": 23.95,
-        "perdida_produccion_pct": -9.54,
-        "holgura_KClO4_C": -0.22
+        "T2_sp_C": 42.0,
+        "D50_A3210_um": 557.28,
+        "ClO4_incorporado_ppm": 17.32,
+        "ClO4_refinado_ppm": 35.41,
+        "perdida_produccion_pct": -2.43,
+        "holgura_KClO4_C": 1.88
       },
       "malla": [
         {
-          "D_t_h": 0.0,
-          "T1_C": 64.0,
-          "T2_C": 40.0,
-          "D50_um": 564.5,
-          "ClO4_inc_ppm": 18.99,
-          "ClO4_ref_ppm": 26.05,
-          "perdida_prod_pct": -21.21,
-          "holgura_C": -1.64
-        },
-        {
           "D_t_h": 15.0,
           "T1_C": 60.0,
-          "T2_C": 40.0,
-          "D50_um": 558.57,
-          "ClO4_inc_ppm": 17.72,
-          "ClO4_ref_ppm": 23.95,
-          "perdida_prod_pct": -9.54,
-          "holgura_C": -0.22
+          "T2_C": 42.0,
+          "D50_um": 557.28,
+          "ClO4_inc_ppm": 17.32,
+          "ClO4_ref_ppm": 35.41,
+          "perdida_prod_pct": -2.43,
+          "holgura_C": 1.88
         },
         {
           "D_t_h": 27.14,
@@ -76,7 +72,7 @@
           "T2_C": 40.0,
           "D50_um": 545.6,
           "ClO4_inc_ppm": 16.57,
-          "ClO4_ref_ppm": 22.8,
+          "ClO4_ref_ppm": 23.0,
           "perdida_prod_pct": 0.0,
           "holgura_C": 1.91
         }
@@ -86,43 +82,23 @@
       "f_ClO4_entrada": 1.0,
       "factible": true,
       "recomendado": {
-        "D_nom_t_h": 15.0,
-        "T1_sp_C": 60.0,
-        "T2_sp_C": 42.0,
-        "D50_A3210_um": 557.21,
-        "ClO4_incorporado_ppm": 21.55,
-        "ClO4_refinado_ppm": 29.2,
-        "perdida_produccion_pct": -2.43,
-        "holgura_KClO4_C": -2.37
+        "D_nom_t_h": 27.14,
+        "T1_sp_C": 56.0,
+        "T2_sp_C": 40.0,
+        "D50_A3210_um": 545.54,
+        "ClO4_incorporado_ppm": 20.65,
+        "ClO4_refinado_ppm": 28.49,
+        "perdida_produccion_pct": 0.0,
+        "holgura_KClO4_C": -2.33
       },
       "malla": [
-        {
-          "D_t_h": 0.0,
-          "T1_C": 64.0,
-          "T2_C": 46.0,
-          "D50_um": 561.0,
-          "ClO4_inc_ppm": 22.04,
-          "ClO4_ref_ppm": 30.26,
-          "perdida_prod_pct": -1.34,
-          "holgura_C": -1.73
-        },
-        {
-          "D_t_h": 15.0,
-          "T1_C": 60.0,
-          "T2_C": 42.0,
-          "D50_um": 557.21,
-          "ClO4_inc_ppm": 21.55,
-          "ClO4_ref_ppm": 29.2,
-          "perdida_prod_pct": -2.43,
-          "holgura_C": -2.37
-        },
         {
           "D_t_h": 27.14,
           "T1_C": 56.0,
           "T2_C": 40.0,
           "D50_um": 545.54,
           "ClO4_inc_ppm": 20.65,
-          "ClO4_ref_ppm": 28.46,
+          "ClO4_ref_ppm": 28.49,
           "perdida_prod_pct": 0.0,
           "holgura_C": -2.33
         }
@@ -132,11 +108,11 @@
       "f_ClO4_entrada": 1.2,
       "factible": false,
       "recomendado": null,
-      "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6; exige purga obligatoria AIC 3522 -> FV 3522."
+      "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6 (4-dic-2026); exige purga obligatoria AIC 3522 -> FV 3522."
     }
   },
   "mecanismos_clo4_lavado": {
-    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-11-30)",
+    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-12-04)",
     "D50_ref_um": 537.33,
     "C_ClO4_MLK_ref_g_L": 4.0,
     "eta_f_base": 0.7,
@@ -150,23 +126,46 @@
     "eta_refinacion_6000": 0.899,
     "sigma_ZM_KClO4": 0.09,
     "T_disparo_histeresis_C": 40.5,
-    "T_flush_redisolucion_C": 45.0
+    "T_flush_redisolucion_C": 45.0,
+    "Mg_ref_A3110_g_L": 28.5036,
+    "Mg_ref_A3210_g_L": 35.439,
+    "beta_Mg_crudo_ppm_per_g_kg": 1480.1834,
+    "sens_Mg_licor_ppm_per_g_L": 70.4849
+  },
+  "perturbacion_real_ssk_9_7": {
+    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h)",
+    "cv_conc": 0.044,
+    "tc_conc_h": 3.2,
+    "cv_ClO4": 0.115,
+    "tc_ClO4_h": 12.3,
+    "sin_purga_solo_lazo_dil_pct_gt40": 36.87,
+    "sin_purga_solo_lazo_dil_pct_coprec": 40.15,
+    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13,
+    "mejora_eficiencia_solo_lazo_dil_pct": 0.55
   },
   "robustez_estacionaria_sin_lazo": {
-    "fuente": "Cristalizador_SQM.ipynb §9.3 y §9.5 (30-nov-2026)",
-    "setpoint_base": {
+    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 (4-dic-2026)",
+    "setpoint_sin_purga": {
+      "D_t_h": 27.14,
+      "T1_C": 56.0,
+      "T2_C": 40.0,
+      "D50_um": 545.54,
+      "ClO4_ref_ppm": 28.49
+    },
+    "setpoint_con_purga_f08": {
       "D_t_h": 15.0,
       "T1_C": 60.0,
       "T2_C": 42.0,
-      "D50_um": 557.21,
-      "ClO4_ref_ppm": 29.2
+      "D50_um": 557.28,
+      "ClO4_ref_ppm": 35.41,
+      "holgura_C": 1.88
     },
-    "dilucion_menos_2_t_h_ref_ppm": 172.14,
-    "dilucion_menos_5_t_h_ref_ppm": 184.49,
-    "ClO4_entrada_x1_2_ref_ppm": 368.15,
-    "ClO4_entrada_x0_8_ref_ppm": 23.4,
-    "escalon_alim_mas_10pct_crudo_ppm": 1729.92,
-    "escalon_alim_mas_10pct_t63_h": 2.93
+    "dilucion_menos_2_t_h_ref_ppm": 178.5,
+    "dilucion_menos_5_t_h_ref_ppm": 194.7,
+    "ClO4_entrada_x1_2_ref_ppm": 379.42,
+    "ClO4_entrada_x0_8_ref_ppm": 23.0,
+    "escalon_alim_mas_10pct_crudo_ppm": 1765.96,
+    "escalon_alim_mas_10pct_t63_h": 2.92
   },
   "bandas_reales_lazo_PID": {
     "escenario_prueba": "Ruido OU (tau_c=10 min) + escalon alim +10% sostenido + T_in +3.5 C + ClO4 +650 ppm",
@@ -206,8 +205,8 @@
       "T2_end_C": 42.0,
       "kclo4_solid_max_ppm": 1633.1,
       "kclo4_solid_end_ppm": 1110.13,
-      "ppm_ClO4_ref_max": 89.74,
-      "ppm_ClO4_ref_end": 51.82,
+      "ppm_ClO4_ref_max": 89.72,
+      "ppm_ClO4_ref_end": 51.81,
       "recuperado_bajo_40ppm": false
     },
     "con_flush": {
@@ -217,8 +216,8 @@
       "T2_end_C": 42.0,
       "kclo4_solid_max_ppm": 1564.7,
       "kclo4_solid_end_ppm": 0.0,
-      "ppm_ClO4_ref_max": 84.78,
-      "ppm_ClO4_ref_end": 27.9,
+      "ppm_ClO4_ref_max": 84.76,
+      "ppm_ClO4_ref_end": 27.89,
       "recuperado_bajo_40ppm": true
     }
   }

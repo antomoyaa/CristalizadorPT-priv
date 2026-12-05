@@ -68,16 +68,18 @@ def test_desglose_5_mecanismos_anclado_a_cristalizador_sqm():
 
 
 def test_setpoint_scheduling_csd_estrella_3_niveles_clo4():
-    """Valida el scheduling multi-régimen CSD*(D, T, R) para f_ClO4 = 0.8, 1.0 y 1.2 (infactible sin purga)."""
+    """Valida CSD*(D, T, R) (4-dic-2026): f=0.8 desbloquea 15 t/h (60/42 C); f=1.0 cae a 27.14 t/h (56/40 C); f=1.2 fuerza purga."""
     r08 = plant.seleccionar_regimen_ventana(0.8)
     r10 = plant.seleccionar_regimen_ventana(1.0)
     r12 = plant.seleccionar_regimen_ventana(1.2)
-    assert (r08["T1_sp_C"], r08["T2_sp_C"], r08["purga_forzada"]) == (60.0, 40.0, False)
-    assert r08["ganancia_produccion_modelo_pct"] == pytest.approx(9.54, abs=0.05)
-    assert (r10["T1_sp_C"], r10["T2_sp_C"], r10["purga_forzada"]) == (60.0, 42.0, False)
+    assert (r08["D_nom_t_h"], r08["T1_sp_C"], r08["T2_sp_C"], r08["purga_forzada"]) == (15.0, 60.0, 42.0, False)
+    assert r08["ganancia_produccion_modelo_pct"] == pytest.approx(2.43, abs=0.05)
+    assert (r10["D_nom_t_h"], r10["T1_sp_C"], r10["T2_sp_C"], r10["purga_forzada"]) == (27.14, 56.0, 40.0, False)
     assert r12["purga_forzada"] is True
     assert r12["alpha_nom"] >= 0.30
     assert r12["T2_sp_C"] >= 44.0
+    d_mg = plant.desglosar_clo4_5_mecanismos(C_Mg_MLK_g_L=38.439)
+    assert d_mg["correccion_Mg_ppm"] == pytest.approx(3.0 * 70.4849, abs=0.2)
 
 
 def test_antihisteresis_kclo4_thermal_flush_45C_elimina_contaminacion():
