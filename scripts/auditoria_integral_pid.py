@@ -140,8 +140,6 @@ def check_docs_consistency():
     f13 = sorted([p.name for p in (ROOT / "docs" / "fig").glob("13_*.png")])
     if len(f13) > 1:
         print(f"  [AVISO] Prefijo 13_ duplicado en docs/fig/: {f13}")
-    if (ROOT / "docs" / "Guia_ajuste_parametros_SQM.pdf").exists():
-        print("  [AVISO] docs/Guia_ajuste_parametros_SQM.pdf sigue versionado.")
 
 
 def check_scripts_smoke():

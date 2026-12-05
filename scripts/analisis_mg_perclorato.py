@@ -1,7 +1,7 @@
 """Mg como trazador del licor adherido y relación Mg–ClO4- (usa la tabla horaria local `tabla_limpia_valores.xlsx`).
 
 Uso: python scripts/analisis_mg_perclorato.py [ruta_a_tabla_limpia_valores.xlsx]
-Escribe docs/fig/13_mg_perclorato.png y docs/analisis_mg_perclorato.json (solo métricas agregadas).
+Escribe docs/fig/16_mg_perclorato.png y docs/analisis_mg_perclorato.json (solo métricas agregadas).
 """
 import json
 import sys
@@ -11,6 +11,10 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from msmpr_core import mg_trazador as M
 
@@ -52,6 +56,6 @@ ax[2].legend()
 ax[2].tick_params(axis="x", rotation=30)
 fig.tight_layout()
 Path("docs/fig").mkdir(parents=True, exist_ok=True)
-fig.savefig("docs/fig/13_mg_perclorato.png", dpi=150)
+fig.savefig("docs/fig/16_mg_perclorato.png", dpi=150)
 Path("docs/analisis_mg_perclorato.json").write_text(json.dumps({"trazador": res, "envolvente_kclo4_vs_mg": env.round(3).reset_index().astype(str).to_dict("records")}, indent=1, default=float))
 print(json.dumps(res, indent=1, default=float)[:1800])
