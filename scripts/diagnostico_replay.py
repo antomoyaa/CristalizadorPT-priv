@@ -12,6 +12,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from pathlib import Path
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 from msmpr_core import replay_calib as RC
 from msmpr_core.replay import cargar_ventana_real_sqm, find_sqm_excel
 
