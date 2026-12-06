@@ -1,0 +1,123 @@
+{
+  "fuente": "Cristalizador_SQM.ipynb (entradas del código y salidas guardadas)",
+  "mecanismos": {
+    "D50_ref_um": 537.33,
+    "C_ClO4_MLK_ref_g_L": 3.6,
+    "eta_f_base": 0.7,
+    "eta_ads": 0.3,
+    "f_cavidad": 0.8,
+    "pelicula_antes_ppm_ref": 169.94,
+    "cavidades_antes_ppm_ref": 203.93,
+    "adsorbido_antes_ppm_ref": 14.56,
+    "oclusion_ppm_ref": 12.12,
+    "red_cristalina_ppm_ref": 8.41,
+    "eta_refinacion_6000": 0.899,
+    "sigma_ZM_KClO4": 0.09,
+    "Mg_ref_A3110_g_L": 28.5036,
+    "Mg_ref_A3210_g_L": 35.439,
+    "beta_Mg_crudo_ppm_per_g_kg": 1480.1834,
+    "sens_Mg_licor_ppm_per_g_L": 70.4849
+  },
+  "perturbacion": {
+    "cv_conc": 0.044,
+    "tc_conc_h": 3.2,
+    "cv_ClO4": 0.115,
+    "tc_ClO4_h": 12.3,
+    "sin_purga_solo_lazo_dil_pct_gt40": 36.87,
+    "sin_purga_solo_lazo_dil_pct_coprec": 40.15,
+    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13
+  },
+  "regimenes": {
+    "0.8": {
+      "f_ClO4_entrada": 0.8,
+      "factible": true,
+      "recomendado": {
+        "D_nom_t_h": 15.0,
+        "T1_sp_C": 60.0,
+        "T2_sp_C": 42.0,
+        "D50_A3210_um": 557.28,
+        "ClO4_incorporado_ppm": 17.32,
+        "ClO4_refinado_ppm": 35.41,
+        "perdida_produccion_pct": -2.43,
+        "holgura_KClO4_C": 1.88
+      },
+      "malla": [
+        {
+          "D_t_h": 15.0,
+          "T1_C": 60.0,
+          "T2_C": 42.0,
+          "D50_um": 557.28,
+          "ClO4_inc_ppm": 17.32,
+          "ClO4_ref_ppm": 35.41,
+          "perdida_prod_pct": -2.43,
+          "holgura_C": 1.88
+        },
+        {
+          "D_t_h": 27.14,
+          "T1_C": 56.0,
+          "T2_C": 40.0,
+          "D50_um": 545.6,
+          "ClO4_inc_ppm": 16.57,
+          "ClO4_ref_ppm": 23.0,
+          "perdida_prod_pct": 0.0,
+          "holgura_C": 1.91
+        }
+      ]
+    },
+    "1.0": {
+      "f_ClO4_entrada": 1.0,
+      "factible": true,
+      "recomendado": {
+        "D_nom_t_h": 27.14,
+        "T1_sp_C": 56.0,
+        "T2_sp_C": 40.0,
+        "D50_A3210_um": 545.54,
+        "ClO4_incorporado_ppm": 20.65,
+        "ClO4_refinado_ppm": 28.49,
+        "perdida_produccion_pct": 0.0,
+        "holgura_KClO4_C": -2.33
+      },
+      "malla": [
+        {
+          "D_t_h": 27.14,
+          "T1_C": 56.0,
+          "T2_C": 40.0,
+          "D50_um": 545.54,
+          "ClO4_inc_ppm": 20.65,
+          "ClO4_ref_ppm": 28.49,
+          "perdida_prod_pct": 0.0,
+          "holgura_C": -2.33
+        }
+      ]
+    },
+    "1.2": {
+      "f_ClO4_entrada": 1.2,
+      "factible": false,
+      "recomendado": null,
+      "nota": "Sin puntos factibles en toda la malla (D, T1, T2) del notebook (§9.6); exige purga obligatoria AIC 3522 -> FV 3522."
+    }
+  },
+  "robustez": {
+    "setpoint_sin_purga": {
+      "D_t_h": 27.14,
+      "T1_C": 56.0,
+      "T2_C": 40.0,
+      "D50_um": 545.54,
+      "ClO4_ref_ppm": 28.49
+    },
+    "setpoint_con_purga_f08": {
+      "D_t_h": 15.0,
+      "T1_C": 60.0,
+      "T2_C": 42.0,
+      "D50_um": 557.28,
+      "ClO4_ref_ppm": 35.41,
+      "holgura_C": 1.88
+    },
+    "dilucion_menos_2_t_h_ref_ppm": 178.5,
+    "dilucion_menos_5_t_h_ref_ppm": 194.7,
+    "ClO4_entrada_x1_2_ref_ppm": 379.42,
+    "ClO4_entrada_x0_8_ref_ppm": 23.0,
+    "escalon_alim_mas_10pct_crudo_ppm": 1765.96,
+    "escalon_alim_mas_10pct_t63_h": 2.92
+  }
+}

@@ -1,7 +1,7 @@
 # Control PID y Estrategia *Plantwide* — Cristalizadores de $\text{KNO}_3$ (Planta NPT-3, SQM)
 
 > **Rama:** `PID` | **Alcance:** Tren Integrado **Área 2000 (`B2510`) → Área 3000 (`A3110 / A3210 / B3520`) → Área 6000 (Refinación)**  
-> **Estado de validación:** `134 passed, 2 skipped (136 passed con CALIBRACION_NB y PARETO_NB)` (`pytest tests/`)
+> **Estado de validación:** `145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)` (`pytest tests/`)
 
 > **Resultados y estado de validación:** ver `docs/tabla_resultados.md` (tabla para presentar) y `docs/PLAN_ENTREGA_FINAL.md` (qué corregir, qué debe resolver SQM y qué no alcanza antes del 7-dic).
 
@@ -18,6 +18,10 @@
 > El RGA/Niederlinski del A3110 aislado no es interpretable para `alpha` (con V fijo, el caudal de purga lo fija el balance de volumen); ver `control.mv_authority`.
 
 
+> **⚠ SOLUBILIDAD SINTÉTICA:** el perfil `planta_sqm` usa `C*_ref = 177,94 kg/m³` y pendiente `0,010 1/K` de la hoja `solubilidad` de `datos_cristalizador.xlsx`, que es un **dato sintético (placeholder), sin medición de SQM**. Toda sobresaturación, D50 y resultado del lazo PID que dependa de él es **indicativo, no validado en planta**. Las figuras afectadas llevan un pie rotulado (`scripts/rotular_figuras.py`). El notebook `Cristalizador_SQM.ipynb` usa otra base (termodinámica de actividades): ambas son aún inconsistentes entre sí.
+>
+> **Setpoint de agua de dilución oficial de esta rama: 12,0 t/h** (Fase 1, decisión de diseño: `plant.DECISIONES_PID`). El DPBE·MSMPR (§9.5) recomienda 15,0 t/h con purga `AIC 3522`; 12,0 t/h queda por debajo y **requiere validación experimental** (riesgo de coprecipitación de KClO₄).
+>
 > **Diagnóstico del replay (nov-2026):** con la base química real (n = 6 966) el eslabón MLK → cristal crudo → refinado no tiene respaldo empírico y el KClO₄ del ML de refinación es la variable asociada al ppm final; ver `docs/diagnostico_replay.md` y `scripts/diagnostico_replay.py`.
 
 ## 1. Resumen Ejecutivo
@@ -74,7 +78,7 @@ Este repositorio contiene el modelo fenomenológico (`msmpr_core`), los controla
   3. `06_Control_por_etapas_dilucion.ipynb`: Cierre escalonado `FIRC 3103 → FFIC 3102 → AIT 3105 + AIC 3522`, reciclo/magnesio y *replay* de la campaña real SQM.
 * **`docs/`**: Documentación técnica (`control_PID_P&ID.md`, `ROADMAP_control_por_etapas.md`, `diagnostico_replay.md`) y figuras exportadas (`docs/fig/`).
 * **`scripts/`**: Diagnóstico empírico del *replay* sobre la base histórica real (`scripts/diagnostico_replay.py`).
-* **`tests/`**: Suite de validación automatizada (`134 passed, 2 skipped (136 passed con CALIBRACION_NB y PARETO_NB)`).
+* **`tests/`**: Suite de validación automatizada (`145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)`).
 
 ---
 
@@ -84,11 +88,11 @@ Este repositorio contiene el modelo fenomenológico (`msmpr_core`), los controla
 # 1. Instalar dependencias
 pip install -r requirements.txt
 
-# 2. Ejecutar toda la suite de pruebas unitarias (134 passed, 2 skipped (136 passed con CALIBRACION_NB y PARETO_NB))
+# 2. Ejecutar toda la suite de pruebas unitarias (145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB))
 python3 -m pytest tests/ -v
 
-# 3. Verificar régimen sostenible (0.50 t/h nominal) en el tren acoplado NPT-3
-python3 -c "from msmpr_core import plant; df = plant.simulate_plant_npt3_calibrated(use_AIT3105=True, use_AIC3522=True, tuning_mode='TL_damped', F_303_nom=0.50, F_303_min=0.20, F_303_max=2.50); print('F_303 prom:', round(df['F_303_actual_t_h'].mean(), 2), 't/h | ppm max Refi:', round(df['ppm_ClO4_final_6000'].max(), 2))"
+# 3. Simular la ventana de operación oficial (12,0 t/h; 60/42 °C) leída del notebook DPBE·MSMPR
+python3 -c "from msmpr_core import plant; df, r = plant.simular_desde_ventana_operacion(); print({k: r[k] for k in ('agua_media_t_h', 'ahorro_agua_vs_real_pct', 'ppm_ClO4_max_6000', 'pct_tiempo_LSL_B3520', 'cumple_ventana_global')})"
 
 # 4. Verificar autoridad de MVs y RGA corregida con cierre por dilución (volume_closure='Q_dil')
 python3 -c "import pandas as pd; from msmpr_core import params, plant, control as C; pl = plant.Plant(params.make_params()); x0, u0, d0 = pl.steady_state(alpha=0.25); G, lam, cvs, mvs = C.rga_from_plant(pl, x0, u0, d0, volume_closure='Q_dil'); print(pd.DataFrame(lam, index=cvs, columns=mvs).round(3)); print('Sin autoridad:', C.mv_authority(G, mvs))"
@@ -103,3 +107,23 @@ python3 -c "from msmpr_core import dpbe, control as C; o = C.dilution_kclo4_hard
 
 * Completar la integración termodinámica desde `Modelo_Cristalizador_Solubilidad`: $\text{KClO}_4$ ($\ln\Gamma_{\text{KClO}_4,0} = 1{,}571$) ya está acoplado en `dpbe.py`/`control.py`; resta actualizar $\Gamma_{\text{KNO}_3}$ y $k_{\text{Mg}}$ cuando el equipo cierre los ensayos de MLK y $\text{Mg}^{2+}$.
 * Aplicar los parámetros cinéticos finales ($k_G, k_B, K_d$) desde `estimacion-parametros` vía `params.apply_calibration(...)` y re-ejecutar `autotune` + `pytest`.
+
+## Cómo actualizar un dato del modelo y propagarlo a resultados y figuras
+
+Los datos que el PID toma del modelo DPBE·MSMPR **no se copian a mano**: se leen de `Cristalizador_SQM.ipynb` (entradas del código y salidas guardadas) con un extractor estricto (`msmpr_core/datos_notebook.py`; si falta un dato falla, no usa valores por defecto) y se guardan en `config/datos_sqm_notebook.json`, del que `plant.py` carga sus diccionarios. Las decisiones propias de la rama PID (setpoint de 12 t/h, umbrales del supervisor anti-histéresis) están separadas y rotuladas en `plant.DECISIONES_PID`.
+
+```bash
+# 1. editar y re-ejecutar Cristalizador_SQM.ipynb (guardando las salidas)
+python scripts/extraer_datos_notebook.py          # notebook -> config/datos_sqm_notebook.json
+python scripts/exportar_ventana_operacion.py      # -> config/ventana_operacion.json (+ bandas del lazo y anti-histéresis)
+python scripts/bloque2_balance_sensibilidad_alertas.py
+python scripts/evaluacion_economica_e3.py
+python scripts/barrido_dilucion.py
+python scripts/generar_fig15_integracion_4dic.py
+for n in 04_Recirculacion_purga 05_Control_PID_dinamico 06_Control_por_etapas_dilucion; do
+  jupyter nbconvert --to notebook --execute --inplace notebooks/$n.ipynb; done
+python scripts/rotular_figuras.py                 # SIEMPRE al final: rotula la solubilidad sintética
+CALIBRACION_NB=calibracion_do_crystal.ipynb PARETO_NB=MSMPR_KNO3_DPBE_sensibilidad_Pareto.ipynb python -m pytest tests/ -q
+```
+
+`tests/test_consistencia_notebook.py` falla si el snapshot, la ventana de operación o los diccionarios de `plant.py` no coinciden con el notebook, o si una figura dependiente de la solubilidad sintética no está rotulada.

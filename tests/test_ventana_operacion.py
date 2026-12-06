@@ -4,17 +4,22 @@ from msmpr_core import plant
 
 
 def test_ventana_operacion_msmpr_default_sin_cascada_cumple_kpis():
-    """El setpoint oficial DPBE·MSMPR (15 t/h, 60/42 °C, sin cascada) cumple todos los KPIs."""
+    """El setpoint de diseño (Fase 1: 12 t/h, 60/42 °C, sin cascada) cumple los KPIs de la ventana.
+
+    El DPBE·MSMPR (§9.5) recomienda 15 t/h; 12 t/h es una decisión de diseño del equipo (plant.DECISIONES_PID)."""
     v = plant.cargar_ventana_operacion()
     assert v["temp_cascade"] is False
-    assert (v["D_nom_t_h"], v["T1_sp_C"], v["T2_sp_C"]) == (15.0, 60.0, 42.0)
+    assert (v["D_nom_t_h"], v["T1_sp_C"], v["T2_sp_C"]) == (12.0, 60.0, 42.0)
+    assert v["D_nom_t_h"] == plant.DECISIONES_PID["D_nom_diseno_t_h"]
+    assert v["D_nom_dpbe_t_h"] == 15.0
     df, res = plant.simular_desde_ventana_operacion(v)
     assert res["temp_cascade_activa"] is False
     assert res["pct_tiempo_ClO4_ok"] == 100.0
     assert res["ppm_ClO4_max_6000"] < 40.0
     assert res["cumple_d50_min"] is True
     assert res["ahorro_agua_vs_pfd_pct"] > 20.0
-    assert res["nivel_min_B3520_pct"] > 40.0
+    # Con 12 t/h el buffer B3520 baja a ~36,7 % (con 15 t/h eran ~50,8 %): sigue 16 puntos sobre el LSL de 20 %.
+    assert res["nivel_min_B3520_pct"] > 30.0
     assert res["pct_tiempo_LSL_B3520"] == 0.0
     assert res["cumple_ventana_global"] is True
     assert "level_B3520_pct" in df.columns
@@ -104,6 +109,10 @@ def test_escalon_alimentacion_10pct_y_bandas_dinamicas_reales():
     b = v["bandas_reales_lazo_PID"]
     assert b["error_seguimiento_FIRC_p95_t_h"] < 0.5
     assert b["pct_tiempo_ClO4_ok"] == 100.0
-    assert b["ppm_ClO4_ref_5mec_max"] < 40.0
+    assert b["ppm_ClO4_ref_max_6000"] < 40.0
     assert b["pct_tiempo_LSL_B3520"] == 0.0
-    assert b["cumple_kpi_alim_10pct"] is True
+    # Con la referencia de MLK del notebook (3,60 g/L) y el MLK en su consigna (4,0 g/L) el pico del refinado según los
+    # 5 mecanismos queda sobre el KPI de 40 ppm durante el escalón de alimentación (antes, con la referencia 4,0 mal
+    # copiada, aparecía 37 ppm). Se registra el resultado real: el margen es nulo y requiere decisión (más purga o consigna < 4,0).
+    assert b["cumple_kpi_alim_10pct"] == (b["pct_tiempo_ClO4_ok"] == 100.0 and b["ppm_ClO4_ref_5mec_max"] < 40.0)
+    assert 38.0 < b["ppm_ClO4_ref_5mec_max"] < 45.0

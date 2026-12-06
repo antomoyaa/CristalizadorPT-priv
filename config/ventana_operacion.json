@@ -1,7 +1,13 @@
 {
   "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb 4-dic-2026) <-> Control PID NPT-3.",
   "fuente_datos_modelo": "notebook:Cristalizador_SQM.ipynb",
-  "modo_operacion": "Setpoint DPBE·MSMPR con purga AIC 3522 (f_ClO4=0.8 -> 15 t/h, 60/42 C; sin purga cae a 27.14 t/h, 56/40 C)",
+  "modo_operacion": "Fase 1 (decisión de diseño): 12 t/h con purga AIC 3522 y 60/42 C. El DPBE·MSMPR (§9.5) recomienda 15 t/h con esa purga; sin purga cae a 27.14 t/h, 56/40 C",
+  "D_nom_dpbe_t_h": 15.0,
+  "advertencias": [
+    "SOLUBILIDAD SINTETICA: planta_sqm usa C*_ref = 177,94 kg/m3 y pendiente 0,010 1/K de la hoja 'solubilidad' de datos_cristalizador.xlsx (dato sintetico, sin medicion de SQM). La sobresaturacion, el D50 y los resultados del lazo PID son indicativos hasta tener la curva real.",
+    "El setpoint de agua de 12 t/h es una decision de diseno (Fase 1) y queda bajo los 15 t/h que recomienda el DPBE·MSMPR (§9.5): requiere validacion experimental por riesgo de coprecipitacion de KClO4.",
+    "Los resultados dependen de supuestos y placeholders del notebook (f_ads_residuo, f_cavidad, eta_f_base, eta_ads, k_0, delta/D)."
+  ],
   "temp_cascade": false,
   "use_slave_PIRCAL": true,
   "use_AIT3105": true,
@@ -16,7 +22,7 @@
     40.0,
     45.0
   ],
-  "D_nom_t_h": 15.0,
+  "D_nom_t_h": 12.0,
   "D_min_t_h": 5.0,
   "D_max_t_h": 27.14,
   "R_nom": 0.8,
@@ -108,13 +114,13 @@
       "f_ClO4_entrada": 1.2,
       "factible": false,
       "recomendado": null,
-      "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6 (4-dic-2026); exige purga obligatoria AIC 3522 -> FV 3522."
+      "nota": "Sin puntos factibles en toda la malla (D, T1, T2) del notebook (§9.6); exige purga obligatoria AIC 3522 -> FV 3522."
     }
   },
   "mecanismos_clo4_lavado": {
-    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-12-04)",
+    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 vía config/datos_sqm_notebook.json",
     "D50_ref_um": 537.33,
-    "C_ClO4_MLK_ref_g_L": 4.0,
+    "C_ClO4_MLK_ref_g_L": 3.6,
     "eta_f_base": 0.7,
     "eta_ads": 0.3,
     "f_cavidad": 0.8,
@@ -125,26 +131,25 @@
     "red_cristalina_ppm_ref": 8.41,
     "eta_refinacion_6000": 0.899,
     "sigma_ZM_KClO4": 0.09,
-    "T_disparo_histeresis_C": 40.5,
-    "T_flush_redisolucion_C": 45.0,
     "Mg_ref_A3110_g_L": 28.5036,
     "Mg_ref_A3210_g_L": 35.439,
     "beta_Mg_crudo_ppm_per_g_kg": 1480.1834,
-    "sens_Mg_licor_ppm_per_g_L": 70.4849
+    "sens_Mg_licor_ppm_per_g_L": 70.4849,
+    "T_disparo_histeresis_C": 40.5,
+    "T_flush_redisolucion_C": 45.0
   },
   "perturbacion_real_ssk_9_7": {
-    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h)",
+    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h) vía config/datos_sqm_notebook.json",
     "cv_conc": 0.044,
     "tc_conc_h": 3.2,
     "cv_ClO4": 0.115,
     "tc_ClO4_h": 12.3,
     "sin_purga_solo_lazo_dil_pct_gt40": 36.87,
     "sin_purga_solo_lazo_dil_pct_coprec": 40.15,
-    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13,
-    "mejora_eficiencia_solo_lazo_dil_pct": 0.55
+    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13
   },
   "robustez_estacionaria_sin_lazo": {
-    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 (4-dic-2026)",
+    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 vía config/datos_sqm_notebook.json",
     "setpoint_sin_purga": {
       "D_t_h": 27.14,
       "T1_C": 56.0,
@@ -169,13 +174,13 @@
   },
   "bandas_reales_lazo_PID": {
     "escenario_prueba": "Ruido OU (tau_c=10 min) + escalon alim +10% sostenido + T_in +3.5 C + ClO4 +650 ppm",
-    "D_nom_t_h": 15.0,
+    "D_nom_t_h": 12.0,
     "D_p05_p95_t_h": [
-      14.89,
-      26.21
+      11.91,
+      20.97
     ],
-    "error_seguimiento_FIRC_p95_t_h": 0.091,
-    "excursion_dilucion_p95_t_h": 11.21,
+    "error_seguimiento_FIRC_p95_t_h": 0.073,
+    "excursion_dilucion_p95_t_h": 8.97,
     "T1_p05_p95_C": [
       60.0,
       61.72
@@ -184,15 +189,15 @@
       42.0,
       43.78
     ],
-    "f_ClO4_entrada_ef_p95": 1.228,
-    "ppm_ClO4_ref_max_6000": 26.0,
-    "ppm_ClO4_ref_5mec_max": 37.04,
-    "ppm_ClO4_ref_5mec_end": 34.64,
-    "pct_cavidades_crudo_end": 72.08,
+    "f_ClO4_entrada_ef_p95": 1.243,
+    "ppm_ClO4_ref_max_6000": 25.78,
+    "ppm_ClO4_ref_5mec_max": 40.55,
+    "ppm_ClO4_ref_5mec_end": 38.48,
+    "pct_cavidades_crudo_end": 72.0,
     "pct_tiempo_ClO4_ok": 100.0,
-    "nivel_min_B3520_pct": 56.5,
+    "nivel_min_B3520_pct": 41.4,
     "pct_tiempo_LSL_B3520": 0.0,
-    "cumple_kpi_alim_10pct": true
+    "cumple_kpi_alim_10pct": false
   },
   "antihisteresis_kclo4": {
     "T_disparo_C": 40.5,
@@ -205,8 +210,8 @@
       "T2_end_C": 42.0,
       "kclo4_solid_max_ppm": 1633.1,
       "kclo4_solid_end_ppm": 1110.13,
-      "ppm_ClO4_ref_max": 89.72,
-      "ppm_ClO4_ref_end": 51.81,
+      "ppm_ClO4_ref_max": 92.82,
+      "ppm_ClO4_ref_end": 54.91,
       "recuperado_bajo_40ppm": false
     },
     "con_flush": {
@@ -216,8 +221,8 @@
       "T2_end_C": 42.0,
       "kclo4_solid_max_ppm": 1564.7,
       "kclo4_solid_end_ppm": 0.0,
-      "ppm_ClO4_ref_max": 84.76,
-      "ppm_ClO4_ref_end": 27.89,
+      "ppm_ClO4_ref_max": 87.86,
+      "ppm_ClO4_ref_end": 30.99,
       "recuperado_bajo_40ppm": true
     }
   }

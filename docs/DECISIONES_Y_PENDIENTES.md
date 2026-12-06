@@ -1,6 +1,6 @@
 # Decisiones de Diseño de Control y Pendientes de Planta (NPT-3, SQM)
 
-Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`134 passed, 2 skipped (136 passed con CALIBRACION_NB y PARETO_NB)` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
+Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
 
 ---
 
@@ -38,6 +38,15 @@
 
 ## Integración Modelo_Cristalizador_Solubilidad (2026-12-04)
 
-- `config/ventana_operacion.json` lee dinámicamente `Cristalizador_SQM.ipynb` (5 mecanismos + placeholder Mg `70,4849 ppm/(g/L)`, `CSD*(D, T, R)` y benchmark OU §9.7).
+- `config/ventana_operacion.json` se genera desde `Cristalizador_SQM.ipynb` (extractor estricto `msmpr_core/datos_notebook.py` -> `config/datos_sqm_notebook.json`) (5 mecanismos + placeholder Mg `70,4849 ppm/(g/L)`, `CSD*(D, T, R)` y benchmark OU §9.7).
 - Con lazo de purga `AIC 3522` (`f_ClO4 = 0,8`) se desbloquea `15,0 t/h; 60/42 °C` (`holgura +1,88 °C`); sin purga el modelo cae a `27,14 t/h; 56/40 °C` y `36,87 % > 40 ppm` bajo ruido OU.
-- Incorporado supervisor anti-histéresis `AntiHysteresisKClO4` (*thermal flush* `45,0 °C`: `51,81 → 27,89 ppm`) y auditoría OAT `17/17 OK` (`scripts/auditar_sensibilidad_pid.py`).
+- Incorporado supervisor anti-histéresis `AntiHysteresisKClO4` (*thermal flush* `45,0 °C`: `54,91 → 30,99 ppm`) y auditoría OAT `17/17 OK` (`scripts/auditar_sensibilidad_pid.py`).
+
+## Decisiones y hallazgos de la revisión de consistencia (2026-12-05)
+
+- **Setpoint de agua de dilución: 12,0 t/h** (Fase 1) queda como decisión de diseño oficial de la rama PID (`plant.DECISIONES_PID["D_nom_diseno_t_h"]`). El DPBE·MSMPR §9.5 recomienda 15,0 t/h; con 12,0 t/h el modelo no está validado (riesgo de coprecipitación de KClO₄) -> pendiente de ensayo.
+- **Solubilidad del KNO₃ sintética:** `C*_ref` y pendiente de `planta_sqm` provienen de datos sintéticos; rotulado en README, `tabla_resultados.md`, `ventana_operacion.json` (`advertencias`) y figuras. Pendiente: curva real de SQM y unificar con la base termodinámica del notebook.
+- **Referencia de MLK corregida (4,00 -> 3,60 g/L):** las ppm de referencia de los 5 mecanismos corresponden al MLK histórico del notebook (`MLK_ClO4_g_L = 3,60`); `plant.py` usaba 4,00 por error. Con la corrección, el pico de refinado (5 mec.) bajo el escalón de alimentación +10 % es `40,55 ppm` y `cumple_kpi_alim_10pct = False`. Requiere decisión: más purga, consigna de MLK `< 4,0 g/L` o revisar el KPI.
+- **Eliminado** `mejora_eficiencia_solo_lazo_dil_pct = 0,55`: no figuraba en el notebook (sin fuente trazable).
+- **Datos copiados a mano eliminados:** `MECANISMOS_CLO4_SQM`, `REGIMENES_CSD_ESTRELLA`, `PERTURBACION_REAL_SSK_SQM` y `ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM` se leen ahora del notebook; `tests/test_consistencia_notebook.py` verifica que no se desactualicen.
+- **Supuestos del notebook que se arrastran al PID** (no son datos de planta): `f_ads_residuo = 1/3`, `f_cavidad = 0,8`, `eta_f_base = 0,7`, `eta_ads = 0,3`, `k_0`, `delta/D`.

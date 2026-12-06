@@ -1,4 +1,7 @@
-"""Exporta config/ventana_operacion.json leyendo datos reales de resultados_Cristalizador_SQM/ o Cristalizador_SQM.ipynb (4-dic-2026)."""
+"""Exporta config/ventana_operacion.json a partir de Cristalizador_SQM.ipynb (lectura estricta, sin valores por defecto).
+
+Orden:  python scripts/extraer_datos_notebook.py  ->  python scripts/exportar_ventana_operacion.py
+"""
 from __future__ import annotations
 
 import json
@@ -10,117 +13,53 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import pandas as pd
+ADVERTENCIAS = [
+    "SOLUBILIDAD SINTETICA: planta_sqm usa C*_ref = 177,94 kg/m3 y pendiente 0,010 1/K de la hoja 'solubilidad' de "
+    "datos_cristalizador.xlsx (dato sintetico, sin medicion de SQM). La sobresaturacion, el D50 y los resultados del "
+    "lazo PID son indicativos hasta tener la curva real.",
+    "El setpoint de agua de 12 t/h es una decision de diseno (Fase 1) y queda bajo los 15 t/h que recomienda el DPBE·MSMPR "
+    "(§9.5): requiere validacion experimental por riesgo de coprecipitacion de KClO4.",
+    "Los resultados dependen de supuestos y placeholders del notebook (f_ads_residuo, f_cavidad, eta_f_base, eta_ads, k_0, delta/D).",
+]
+
 from msmpr_core import plant
 
 
-def _leer_datos_modelo_sqm(root: Path) -> tuple[dict, str]:
-    extracted: dict = {}
-    fuente = "defaults_plant_py"
+def _datos_modelo_sqm() -> tuple[dict, str]:
+    """Lee el notebook (estricto) y exige que el snapshot que usa plant.py esté al día. Sin valores por defecto."""
+    from msmpr_core import datos_notebook as dn
 
-    res_dir = root / "resultados_Cristalizador_SQM"
-    if res_dir.exists():
-        subdirs = sorted([d for d in res_dir.iterdir() if d.is_dir() and (d / "reparto_mecanismos.csv").exists()])
-        if subdirs:
-            latest = subdirs[-1]
-            df_rep = pd.read_csv(latest / "reparto_mecanismos.csv", index_col=0)
-            extracted["mecanismos_override"] = {
-                "pelicula_antes_ppm_ref": float(df_rep.loc["licor retenido", "antes de lavar [ppm]"]),
-                "eta_f_base": float(df_rep.loc["licor retenido", "η lavado"]),
-                "cavidades_antes_ppm_ref": float(df_rep.loc["licor en cavidades", "antes de lavar [ppm]"]),
-                "adsorbido_antes_ppm_ref": float(df_rep.loc["adsorbido", "antes de lavar [ppm]"]),
-                "eta_ads": float(df_rep.loc["adsorbido", "η lavado"]),
-                "oclusion_ppm_ref": float(df_rep.loc["oclusión", "antes de lavar [ppm]"]),
-                "red_cristalina_ppm_ref": float(df_rep.loc["red cristalina", "antes de lavar [ppm]"]),
-            }
-            fuente = f"csv:{latest.relative_to(root)}"
-
-    nb_path = root / "Cristalizador_SQM.ipynb"
-    if nb_path.exists():
-        nb = json.loads(nb_path.read_text(encoding="utf-8"))
-        for cell in nb.get("cells", []):
-            if cell.get("cell_type") != "code":
-                continue
-            for out in cell.get("outputs", []):
-                txt = "".join(out.get("text", [])) if out.get("output_type") == "stream" else "".join(out.get("data", {}).get("text/plain", []))
-                if not txt:
-                    continue
-                m_sp = re.search(
-                    r"Set point recomendado:\s*\{[^}]*'agua de dilución \[t/h\]':\s*(?:np\.float64\()?([0-9.]+)\)?,\s*"
-                    r"'T A3110 \[°C\]':\s*(?:np\.float64\()?([0-9.]+)\)?,\s*"
-                    r"'T A3210 \[°C\]':\s*(?:np\.float64\()?([0-9.]+)\)?[^→]*→\s*D50\s*=\s*([0-9.]+)",
-                    txt,
-                )
-                if m_sp:
-                    extracted["sp_sin_purga"] = {
-                        "D_nom_t_h": float(m_sp.group(1)),
-                        "T1_sp_C": float(m_sp.group(2)),
-                        "T2_sp_C": float(m_sp.group(3)),
-                        "d50_obj_um": float(m_sp.group(4)),
-                    }
-                    if fuente == "defaults_plant_py":
-                        fuente = "notebook:Cristalizador_SQM.ipynb"
-                m_mg = re.search(
-                    r"Mg de referencia \[g/L\]:\s*\{1:\s*(?:np\.float64\()?([0-9.]+)\)?,\s*2:\s*(?:np\.float64\()?([0-9.]+)\)?\}\s*\|\s*sensibilidad:\s*([0-9.]+)\s*ppm/\(g/L\)",
-                    txt,
-                )
-                if m_mg:
-                    extracted["mg_override"] = {
-                        "Mg_ref_A3110_g_L": round(float(m_mg.group(1)), 4),
-                        "Mg_ref_A3210_g_L": round(float(m_mg.group(2)), 4),
-                        "sens_Mg_licor_ppm_per_g_L": float(m_mg.group(3)),
-                    }
-                if "ClO₄ entrada [× base]" in txt and "holgura KClO₄ A3210 [°C]" in txt:
-                    m_f08 = re.search(r"\n0\s+0\.8\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    m_d50_08 = re.search(r"\n0\s+([0-9.]+)\s+([0-9.]+)\s+([-0-9.]+)\s*\n1", txt)
-                    if m_f08:
-                        extracted["sp_con_purga_f08"] = {
-                            "D_nom_t_h": float(m_f08.group(1)),
-                            "T1_sp_C": float(m_f08.group(2)),
-                            "T2_sp_C": float(m_f08.group(3)),
-                            "d50_obj_um": float(m_d50_08.group(1)) if m_d50_08 else 557.28,
-                        }
-                        if fuente == "defaults_plant_py":
-                            fuente = "notebook:Cristalizador_SQM.ipynb"
-                if "mecanismos_override" not in extracted and "licor en cavidades" in txt and "antes de lavar [ppm]" in txt:
-                    m_pel = re.search(r"licor retenido\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    m_cav = re.search(r"licor en cavidades\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    m_ads = re.search(r"adsorbido\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    m_ocl = re.search(r"oclusión\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    m_red = re.search(r"red cristalina\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)", txt)
-                    if all((m_pel, m_cav, m_ads, m_ocl, m_red)):
-                        extracted["mecanismos_override"] = {
-                            "pelicula_antes_ppm_ref": float(m_pel.group(1)),
-                            "eta_f_base": float(m_pel.group(2)),
-                            "cavidades_antes_ppm_ref": float(m_cav.group(1)),
-                            "adsorbido_antes_ppm_ref": float(m_ads.group(1)),
-                            "eta_ads": float(m_ads.group(2)),
-                            "oclusion_ppm_ref": float(m_ocl.group(1)),
-                            "red_cristalina_ppm_ref": float(m_red.group(1)),
-                        }
-    return extracted, fuente
+    fresco = dn.extraer_desde_notebook()          # lanza ExtraccionError si falta un dato
+    dif = dn.comparar(fresco, dn.cargar_snapshot())
+    if dif:
+        raise SystemExit("config/datos_sqm_notebook.json está desactualizado respecto de Cristalizador_SQM.ipynb:\n  "
+                         + "\n  ".join(dif[:12]) + "\nEjecuta primero: python scripts/extraer_datos_notebook.py")
+    return fresco, "notebook:Cristalizador_SQM.ipynb"
 
 
 def exportar_ventana(destino: Path | None = None) -> dict:
     out_path = destino or (ROOT / "config" / "ventana_operacion.json")
-    leido, fuente = _leer_datos_modelo_sqm(ROOT)
+    leido, fuente = _datos_modelo_sqm()
     mec = dict(plant.MECANISMOS_CLO4_SQM)
-    if "mecanismos_override" in leido:
-        mec.update(leido["mecanismos_override"])
-    if "mg_override" in leido:
-        mec.update(leido["mg_override"])
 
-    # Con lazo de purga AIC 3522 activo (f_ClO4 = 0.8), se desbloquea el setpoint ahorrador de agua (15 t/h, 60/42 C)
-    sp_activo = leido.get("sp_con_purga_f08") or leido.get("sp_sin_purga") or {"D_nom_t_h": 15.0, "T1_sp_C": 60.0, "T2_sp_C": 42.0, "d50_obj_um": 557.28}
-    T1_sp = float(sp_activo["T1_sp_C"])
-    T2_sp = float(sp_activo["T2_sp_C"])
-    D_nom = float(sp_activo["D_nom_t_h"])
-    d50_obj = float(sp_activo["d50_obj_um"])
+    # Setpoint DPBE·MSMPR con purga AIC 3522 activa (f_ClO4 = 0,8): temperaturas y D50 objetivo salen del notebook (§9.6).
+    reg_dpbe = leido["regimenes"]["0.8"]["recomendado"]
+    sp_sin = leido["robustez"]["setpoint_sin_purga"]
+    T1_sp = float(reg_dpbe["T1_sp_C"])
+    T2_sp = float(reg_dpbe["T2_sp_C"])
+    D_dpbe = float(reg_dpbe["D_nom_t_h"])
+    d50_obj = float(reg_dpbe["D50_A3210_um"])
+    # El agua de dilución nominal es una DECISION DE DISEÑO de la rama PID (Fase 1), no un resultado del DPBE.
+    D_nom = float(plant.DECISIONES_PID["D_nom_diseno_t_h"])
 
     base = {
         "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb 4-dic-2026) <-> Control PID NPT-3.",
         "fuente_datos_modelo": fuente,
-        "modo_operacion": f"Setpoint DPBE·MSMPR con purga AIC 3522 (f_ClO4=0.8 -> {D_nom:g} t/h, {T1_sp:g}/{T2_sp:g} C; sin purga cae a 27.14 t/h, 56/40 C)",
+        "modo_operacion": (f"Fase 1 (decisión de diseño): {D_nom:g} t/h con purga AIC 3522 y {T1_sp:g}/{T2_sp:g} C. "
+                           f"El DPBE·MSMPR (§9.5) recomienda {D_dpbe:g} t/h con esa purga; sin purga cae a "
+                           f"{sp_sin['D_t_h']:g} t/h, {sp_sin['T1_C']:g}/{sp_sin['T2_C']:g} C"),
+        "D_nom_dpbe_t_h": D_dpbe,
+        "advertencias": ADVERTENCIAS,
         "temp_cascade": False,
         "use_slave_PIRCAL": True,
         "use_AIT3105": True,
@@ -148,7 +87,8 @@ def exportar_ventana(destino: Path | None = None) -> dict:
         "B3520_L0_pct": 65.0,
         "B3520_LSL_pct": 20.0,
         "agua_real_ref_t_h": 19.96,
-        "setpoint_sin_purga_modelo": leido.get("sp_sin_purga", plant.ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM["setpoint_sin_purga"]),
+        "setpoint_sin_purga_modelo": {"D_nom_t_h": sp_sin["D_t_h"], "T1_sp_C": sp_sin["T1_C"], "T2_sp_C": sp_sin["T2_C"],
+                                      "d50_obj_um": round(sp_sin["D50_um"], 0)},
         "regimenes_csd_estrella": plant.REGIMENES_CSD_ESTRELLA,
         "mecanismos_clo4_lavado": mec,
         "perturbacion_real_ssk_9_7": plant.PERTURBACION_REAL_SSK_SQM,
@@ -162,9 +102,9 @@ def exportar_ventana(destino: Path | None = None) -> dict:
         enable_flush=True, T2_nom_C=T2_sp, C_ClO4_MLK_g_L=base["C_ClO4_sp_g_L"], d50_um=d50_obj
     )
     base["antihisteresis_kclo4"] = {
-        "T_disparo_C": 40.5,
-        "sigma_ZM": 0.09,
-        "T_flush_C": 45.0,
+        "T_disparo_C": plant.DECISIONES_PID["T_disparo_histeresis_C"],
+        "sigma_ZM": mec["sigma_ZM_KClO4"],
+        "T_flush_C": plant.DECISIONES_PID["T_flush_redisolucion_C"],
         "sin_flush": ah_off,
         "con_flush": ah_on,
     }
@@ -178,4 +118,4 @@ if __name__ == "__main__":
     print(f"[OK] config/ventana_operacion.json exportado desde {data['fuente_datos_modelo']}.")
     print("Setpoint activo (con purga f=0.8):", data["D_nom_t_h"], "t/h |", data["T1_sp_C"], "/", data["T2_sp_C"], "°C")
     print("Setpoint sin purga (f=1.0 §9.5):", data["setpoint_sin_purga_modelo"])
-    print("Sensibilidad Mg placeholder (§8.1):", data["mecanismos_clo4_lavado"]["sens_Mg_licor_ppm_per_g_L"], "ppm/(g/L)")
+    print("DPBE recomienda:", data["D_nom_dpbe_t_h"], "t/h | Sensibilidad Mg placeholder (§8.1):", data["mecanismos_clo4_lavado"]["sens_Mg_licor_ppm_per_g_L"], "ppm/(g/L)")

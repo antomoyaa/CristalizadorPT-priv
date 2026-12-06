@@ -28,6 +28,7 @@ import numpy as np
 from scipy.optimize import root
 
 from . import dpbe
+from . import datos_notebook as _datos_nb
 
 NAMES = ["V", "T", "C", "CP", "mu0", "mu1", "mu2", "mu3", "Cm", "CPm", "Qd", "S", "Sm"]
 IDX = {n: i for i, n in enumerate(NAMES)}
@@ -1449,107 +1450,55 @@ def simular_desde_ventana_operacion(
 
 # === INTEGRACION MODELO_CRISTALIZADOR_SOLUBILIDAD (30-NOV-2026) ===
 
+# Datos del modelo DPBE·MSMPR: se LEEN de Cristalizador_SQM.ipynb vía config/datos_sqm_notebook.json (snapshot generado por
+# scripts/extraer_datos_notebook.py). Ya no se copian a mano; tests/test_consistencia_notebook.py falla si el snapshot
+# no coincide con el notebook. Para cambiar un dato: edita el notebook, re-ejecútalo y regenera el snapshot.
+_SQM = _datos_nb.cargar_snapshot()
+
+# Decisiones propias de la rama PID (NO provienen del notebook; cada una está rotulada).
+DECISIONES_PID = {
+    "D_nom_diseno_t_h": 12.0,          # DECISION DE DISEÑO: Fase 1 (-40 % vs 19,96 t/h reales). El DPBE §9.5 recomienda 15,0 t/h:
+                                       # 12,0 t/h queda por debajo y exige validación experimental (riesgo de coprecipitación de KClO4).
+    "T_disparo_histeresis_C": 40.5,    # umbral del supervisor anti-histéresis (rama PID); el notebook solo barre 36-46 C
+    "T_flush_redisolucion_C": 45.0,    # temperatura de flush de redisolución del supervisor (rama PID)
+}
+
 MECANISMOS_CLO4_SQM = {
-    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 (Modelo_Cristalizador_Solubilidad, 2026-12-04)",
-    "D50_ref_um": 537.33,
-    "C_ClO4_MLK_ref_g_L": 4.00,
-    "eta_f_base": 0.70,
-    "eta_ads": 0.30,
-    "f_cavidad": 0.80,
-    "pelicula_antes_ppm_ref": 169.94,
-    "cavidades_antes_ppm_ref": 203.93,
-    "adsorbido_antes_ppm_ref": 14.56,
-    "oclusion_ppm_ref": 12.12,
-    "red_cristalina_ppm_ref": 8.41,
-    "eta_refinacion_6000": 0.899,
-    "sigma_ZM_KClO4": 0.09,
-    "T_disparo_histeresis_C": 40.5,
-    "T_flush_redisolucion_C": 45.0,
-    "Mg_ref_A3110_g_L": 28.5036,
-    "Mg_ref_A3210_g_L": 35.4390,
-    "beta_Mg_crudo_ppm_per_g_kg": 1480.1834,
-    "sens_Mg_licor_ppm_per_g_L": 70.4849,
+    "fuente": "Cristalizador_SQM.ipynb §8.1-8.2 vía config/datos_sqm_notebook.json",
+    **_SQM["mecanismos"],
+    "T_disparo_histeresis_C": DECISIONES_PID["T_disparo_histeresis_C"],
+    "T_flush_redisolucion_C": DECISIONES_PID["T_flush_redisolucion_C"],
 }
 
 PERTURBACION_REAL_SSK_SQM = {
-    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h)",
-    "cv_conc": 0.044,
-    "tc_conc_h": 3.2,
-    "cv_ClO4": 0.115,
-    "tc_ClO4_h": 12.3,
-    "sin_purga_solo_lazo_dil_pct_gt40": 36.87,
-    "sin_purga_solo_lazo_dil_pct_coprec": 40.15,
-    "sin_purga_solo_lazo_dil_ref_medio_ppm": 62.13,
-    "mejora_eficiencia_solo_lazo_dil_pct": 0.55,
+    "fuente": "Cristalizador_SQM.ipynb §9.7 (AQ SSKd.xlsx, oct-2026, OU 72 h) vía config/datos_sqm_notebook.json",
+    **_SQM["perturbacion"],
 }
 
-REGIMENES_CSD_ESTRELLA = {
-    "0.8": {
-        "f_ClO4_entrada": 0.8,
-        "factible": True,
-        "recomendado": {
-            "D_nom_t_h": 15.0,
-            "T1_sp_C": 60.0,
-            "T2_sp_C": 42.0,
-            "D50_A3210_um": 557.28,
-            "ClO4_incorporado_ppm": 17.32,
-            "ClO4_refinado_ppm": 35.41,
-            "perdida_produccion_pct": -2.43,
-            "holgura_KClO4_C": 1.88,
-        },
-        "malla": [
-            {"D_t_h": 15.00, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.28, "ClO4_inc_ppm": 17.32, "ClO4_ref_ppm": 35.41, "perdida_prod_pct": -2.43, "holgura_C": 1.88},
-            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.60, "ClO4_inc_ppm": 16.57, "ClO4_ref_ppm": 23.00, "perdida_prod_pct": 0.00, "holgura_C": 1.91},
-        ],
-    },
-    "1.0": {
-        "f_ClO4_entrada": 1.0,
-        "factible": True,
-        "recomendado": {
-            "D_nom_t_h": 27.14,
-            "T1_sp_C": 56.0,
-            "T2_sp_C": 40.0,
-            "D50_A3210_um": 545.54,
-            "ClO4_incorporado_ppm": 20.65,
-            "ClO4_refinado_ppm": 28.49,
-            "perdida_produccion_pct": 0.00,
-            "holgura_KClO4_C": -2.33,
-        },
-        "malla": [
-            {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_inc_ppm": 20.65, "ClO4_ref_ppm": 28.49, "perdida_prod_pct": 0.00, "holgura_C": -2.33},
-        ],
-    },
-    "1.2": {
-        "f_ClO4_entrada": 1.2,
-        "factible": False,
-        "recomendado": None,
-        "nota": "Sin puntos factibles en toda la malla (D, T1, T2) en Cristalizador_SQM.ipynb §9.6 (4-dic-2026); exige purga obligatoria AIC 3522 -> FV 3522.",
-    },
-}
+REGIMENES_CSD_ESTRELLA = _SQM["regimenes"]   # Cristalizador_SQM.ipynb §9.6, tabla CSD*(D, T, R)
 
 ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM = {
-    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 (4-dic-2026)",
-    "setpoint_sin_purga": {"D_t_h": 27.14, "T1_C": 56.0, "T2_C": 40.0, "D50_um": 545.54, "ClO4_ref_ppm": 28.49},
-    "setpoint_con_purga_f08": {"D_t_h": 15.0, "T1_C": 60.0, "T2_C": 42.0, "D50_um": 557.28, "ClO4_ref_ppm": 35.41, "holgura_C": 1.88},
-    "dilucion_menos_2_t_h_ref_ppm": 178.50,
-    "dilucion_menos_5_t_h_ref_ppm": 194.70,
-    "ClO4_entrada_x1_2_ref_ppm": 379.42,
-    "ClO4_entrada_x0_8_ref_ppm": 23.00,
-    "escalon_alim_mas_10pct_crudo_ppm": 1765.96,
-    "escalon_alim_mas_10pct_t63_h": 2.92,
+    "fuente": "Cristalizador_SQM.ipynb §9.3, §9.5 y §9.7 vía config/datos_sqm_notebook.json",
+    **_SQM["robustez"],
 }
 
 
 def desglosar_clo4_5_mecanismos(
-    C_ClO4_MLK_g_L: float = 4.00,
-    d50_um: float = 537.33,
+    C_ClO4_MLK_g_L: float | None = None,   # None -> concentración de referencia del notebook (MLK_ClO4_g_L = 3,60 g/L)
+    d50_um: float | None = None,           # None -> D50 de referencia del notebook (D50_ref_um)
     coprecip_ppm: float = 0.0,
     agua_lav_ratio: float = 1.0,
-    eta_refinacion: float = 0.899,
+    eta_refinacion: float | None = None,   # None -> eta_refinacion del notebook (área 6000)
     C_Mg_MLK_g_L: float | None = None,
 ) -> dict:
     """Desglosa ClO4- en crudo (lavado) y refinado según los 5 mecanismos de Cristalizador_SQM.ipynb §8.2."""
     m = MECANISMOS_CLO4_SQM
+    if C_ClO4_MLK_g_L is None:
+        C_ClO4_MLK_g_L = m["C_ClO4_MLK_ref_g_L"]
+    if d50_um is None:
+        d50_um = m["D50_ref_um"]
+    if eta_refinacion is None:
+        eta_refinacion = m["eta_refinacion_6000"]
     c_ratio = max(float(C_ClO4_MLK_g_L), 0.0) / m["C_ClO4_MLK_ref_g_L"]
     area_ratio = m["D50_ref_um"] / max(float(d50_um), 200.0)
     surf_scale = c_ratio * area_ratio

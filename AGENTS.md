@@ -34,3 +34,7 @@ control PID. Código en `msmpr_core/`; notebooks numerados en `notebooks/`; dato
 
 ## Formato de respuesta de un agente
 Primero un plan (5-8 pasos) y los supuestos; después archivos cambiados, salida de pytest y limitaciones.
+
+## Regla adicional (revisión de consistencia, 2026-12-05)
+- Los datos que provienen de `Cristalizador_SQM.ipynb` NO se copian a mano en el código: se extraen con `msmpr_core/datos_notebook.py` (`python scripts/extraer_datos_notebook.py`) y `plant.py` los carga desde `config/datos_sqm_notebook.json`. Las decisiones propias de la rama PID van en `plant.DECISIONES_PID`, rotuladas. Tras cambiar el notebook: extraer -> exportar ventana -> regenerar resultados/figuras -> `scripts/rotular_figuras.py` -> `pytest`.
+- La solubilidad del KNO₃ de `planta_sqm` es sintética: toda figura o tabla que dependa de ella debe llevar el rótulo (`scripts/rotular_figuras.py`, banner en README y `tabla_resultados.md`).
