@@ -1,6 +1,6 @@
 # Decisiones de Diseño de Control y Pendientes de Planta (NPT-3, SQM)
 
-Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
+Última actualización: 2026-11-25. Fuente de lo confirmado: planos P&ID GEA/ABB 172164, reuniones del equipo y validación sobre campañas SQM (`149 passed, 2 skipped (151 passed con CALIBRACION_NB y PARETO_NB)` en `pytest`). Lo no confirmado con ingeniería de SQM se mantiene declarado como supuesto.
 
 ---
 
@@ -51,3 +51,4 @@
 - **Eliminado** `mejora_eficiencia_solo_lazo_dil_pct = 0,55`: no figuraba en el notebook (sin fuente trazable).
 - **Datos copiados a mano eliminados:** `MECANISMOS_CLO4_SQM`, `REGIMENES_CSD_ESTRELLA`, `PERTURBACION_REAL_SSK_SQM` y `ROBUSTEZ_ESTACIONARIA_SIN_LAZO_SQM` se leen ahora del notebook; `tests/test_consistencia_notebook.py` verifica que no se desactualicen.
 - **Supuestos del notebook que se arrastran al PID** (no son datos de planta): `f_ads_residuo = 1/3`, `f_cavidad = 0,8`, `eta_f_base = 0,7`, `eta_ads = 0,3`, `k_0`, `delta/D`.
+- **Evaluación de cinética directa (`MT = Medido`, libres 2 y 4; `docs/INFORME_ajuste_cinetica.md`):** al operar en régimen Clase II ($\sigma_1 \approx 7{,}4\times 10^{-5}$ y $6{,}2\times 10^{-7}$), el piso `sigma_KNO3_min = 0,02` dispara falsamente el *override* (`5,0 t/h` y `~28 %` en LSL). Al recalibrar el piso (`1,48e-5` / `1,24e-7`), ambos perfiles cumplen en A6000 (`25,92`/`28,04 ppm` en `60/42 °C`; `25,08`/`27,05 ppm` en `55/40 °C`), con `5 mec.` en `40,07 ppm` (`1,0 % > 40`, borde) en `60/42 °C` y `39,31 ppm` (`0,0 % > 40`) en `55/40 °C`. Se prefiere `Medido, libres = 2` (menor RMSE de validación `10,369 pp` y menor rigidez $\tau_C = 0{,}132\text{ s}$) y `60/42 °C` por holgura termodinámica positiva (`+1,88 °C` vs. `−2,3 °C` en `55/40 °C`). Ver `docs/evaluacion_cinetica_medida_PID.md` y Figura `17`.

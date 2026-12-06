@@ -1,11 +1,13 @@
 # Control PID y Estrategia *Plantwide* — Cristalizadores de $\text{KNO}_3$ (Planta NPT-3, SQM)
 
 > **Rama:** `PID` | **Alcance:** Tren Integrado **Área 2000 (`B2510`) → Área 3000 (`A3110 / A3210 / B3520`) → Área 6000 (Refinación)**  
-> **Estado de validación:** `145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)` (`pytest tests/`)
+> **Estado de validación:** `149 passed, 2 skipped (151 passed con CALIBRACION_NB y PARETO_NB)` (`pytest tests/`)
 
 > **Resultados y estado de validación:** ver `docs/tabla_resultados.md` (tabla para presentar) y `docs/PLAN_ENTREGA_FINAL.md` (qué corregir, qué debe resolver SQM y qué no alcanza antes del 7-dic).
 
 > **Mg y perclorato:** el Mg del cristal como trazador del licor adherido muestra que ≈ 1/3 del ClO₄⁻ del cristal sin refinar (77–85 % sobre 400 ppm) no se explica por licor adherido y que esa parte predice el refinado (AUC 0,79); ver `docs/analisis_mg_perclorato.md`.
+
+> **Cinética medida (MT = Medido, libres 2 y 4):** evaluación comparativa en `15,0 t/h` (`60/42 °C` vs. `55/40 °C`) desde `docs/INFORME_ajuste_cinetica.md` (excluyendo filas `Calculado`); ver `docs/evaluacion_cinetica_medida_PID.md` y Figura `17` (`docs/fig/17_evaluacion_cinetica_medida_PID.png`).
 
 ---
 
@@ -78,7 +80,7 @@ Este repositorio contiene el modelo fenomenológico (`msmpr_core`), los controla
   3. `06_Control_por_etapas_dilucion.ipynb`: Cierre escalonado `FIRC 3103 → FFIC 3102 → AIT 3105 + AIC 3522`, reciclo/magnesio y *replay* de la campaña real SQM.
 * **`docs/`**: Documentación técnica (`control_PID_P&ID.md`, `ROADMAP_control_por_etapas.md`, `diagnostico_replay.md`) y figuras exportadas (`docs/fig/`).
 * **`scripts/`**: Diagnóstico empírico del *replay* sobre la base histórica real (`scripts/diagnostico_replay.py`).
-* **`tests/`**: Suite de validación automatizada (`145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB)`).
+* **`tests/`**: Suite de validación automatizada (`149 passed, 2 skipped (151 passed con CALIBRACION_NB y PARETO_NB)`).
 
 ---
 
@@ -88,7 +90,7 @@ Este repositorio contiene el modelo fenomenológico (`msmpr_core`), los controla
 # 1. Instalar dependencias
 pip install -r requirements.txt
 
-# 2. Ejecutar toda la suite de pruebas unitarias (145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB))
+# 2. Ejecutar toda la suite de pruebas unitarias (149 passed, 2 skipped (151 passed con CALIBRACION_NB y PARETO_NB))
 python3 -m pytest tests/ -v
 
 # 3. Simular la ventana de operación oficial (15,0 t/h; 60/42 °C) leída del notebook DPBE·MSMPR

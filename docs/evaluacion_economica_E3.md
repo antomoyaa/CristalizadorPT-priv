@@ -1,5 +1,7 @@
 # Evaluación Económica E3 (Calibrada con Planilla del Equipo — Towler & Sinnott)
 
+> **Nota de alineación (setpoint oficial `15,0 t/h`):** el setpoint oficial de la rama `PID` se fijó en **`15,0 t/h; 60/42 °C`** (alineado con DPBE·MSMPR §9.5 y purga `AIC 3522`; agua media realizada `~20,0 t/h` bajo estrés, ahorro nulo frente a `19,96 t/h` reales y `−26,3 %` vs. PFD). El escenario **Fase 1 (`12,0 t/h`)** analizado abajo se conserva como hipótesis exploratoria de ahorro hídrico sujeta a validación experimental.
+
 Base: WACC = `14,11 %`, horizonte `10 años`, depreciación lineal `5 años` sobre FCI, rampa `50 %` Año 1, impuesto `25,5 %` (año 1 = 2027), `24,0 %` (año 2) y `23,0 %` (desde año 3), con año 1 = 2027, campaña de calibración `3,0 kUSD`.
 
 ## 1. Comparativa de Alternativas (Caso Base Conservador, Δη = 2,0 % sin crédito de agua de dilución)

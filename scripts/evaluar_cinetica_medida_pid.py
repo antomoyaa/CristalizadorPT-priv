@@ -132,6 +132,7 @@ def evaluar_todas() -> dict:
                     "estres_ClO4_6000_max": b_02["ppm_ClO4_ref_max_6000"],
                     "estres_5mec_max": b_02["ppm_ClO4_ref_5mec_max"],
                     "estres_5mec_cota_conservadora": b_02["ppm_ClO4_ref_5mec_cota_conservadora"],
+                    "estres_pct_5mec_gt40": b_02["pct_tiempo_5mec_gt_limite"],
                     "estres_LSL_pct": b_02["pct_tiempo_LSL_B3520"],
                 },
                 "pid_sigma_min_recalibrado": {
@@ -226,20 +227,30 @@ def evaluar_todas() -> dict:
             "| Escenario | `sigma_KNO3_min` | Agua media [t/h] | `ClO4` máx. A6000 est. / estrés [ppm] | `5 mec.` estrés +10 % (cota cons.) [ppm] | `% > 40 ppm` (5 mec.) | `d50` A3210 mín. / final [µm] | `B3520` mín. / `% LSL` | Cumple ventana |",
             "|---|---|---:|---:|---:|---:|---:|---:|---|",
         ]
+        def _es(val: float, fmt: str = ".2f") -> str:
+            return format(val, fmt).replace(".", ",")
+
         for k in ("placeholder_actual", "medido_2", "medido_4"):
             r = t_data["cineticas"][k]
             r02 = r["pid_sigma_min_0_02"]
             rrc = r["pid_sigma_min_recalibrado"]
+            est_02 = "Sí" if r02["cumple_ventana_global"] else "**No (falso override)**"
             md.append(
-                f"| {r['etiqueta']} | `0,02` (actual) | {r02['agua_media_t_h']:.2f} | {r02['ppm_ClO4_max_6000']:.2f} / {r02['estres_ClO4_6000_max']:.2f} "
-                f"| {r02['estres_5mec_max']:.2f} ({r02['estres_5mec_cota_conservadora']:.2f}) | — | {r02['d50_2_min_um']:.1f} / {r02['d50_2_end_um']:.1f} "
-                f"| {r02['nivel_min_B3520_pct']:.1f} % / {r02['pct_tiempo_LSL_B3520']:.1f} % | {'Sí' if r02['cumple_ventana_global'] else '**No (falso override)**'} |"
+                f"| {r['etiqueta']} | `0,02` (actual) | {_es(r02['agua_media_t_h'])} | {_es(r02['ppm_ClO4_max_6000'])} / {_es(r02['estres_ClO4_6000_max'])} "
+                f"| {_es(r02['estres_5mec_max'])} ({_es(r02['estres_5mec_cota_conservadora'])}) | {_es(r02['estres_pct_5mec_gt40'], '.1f')} % | {_es(r02['d50_2_min_um'], '.1f')} / {_es(r02['d50_2_end_um'], '.1f')} "
+                f"| {_es(r02['nivel_min_B3520_pct'], '.1f')} % / {_es(r02['pct_tiempo_LSL_B3520'], '.1f')} % | {est_02} |"
             )
             if k != "placeholder_actual":
+                if rrc["cumple_ventana_global"] and rrc["estres_5mec_max"] > 40.0:
+                    exc = rrc["estres_5mec_max"] - 40.0
+                    est_rec = f"**Sí (A6000) / borde en 5 mec. (+{_es(exc)} ppm)**"
+                else:
+                    est_rec = "**Sí**" if rrc["cumple_ventana_global"] else "No"
+                sig_txt = f"{rrc['sigma_KNO3_min_usado']:.2e}".replace(".", ",")
                 md.append(
-                    f"| {r['etiqueta']} | `{rrc['sigma_KNO3_min_usado']:.1e}` (recalibrado) | {rrc['agua_media_t_h']:.2f} | {rrc['ppm_ClO4_max_6000']:.2f} / {rrc['estres_ClO4_6000_max']:.2f} "
-                    f"| **{rrc['estres_5mec_max']:.2f}** ({rrc['estres_5mec_cota_conservadora']:.2f}) | {rrc['estres_pct_5mec_gt40']:.1f} % | {rrc['d50_2_min_um']:.1f} / {rrc['d50_2_end_um']:.1f} "
-                    f"| {rrc['nivel_min_B3520_pct']:.1f} % / {rrc['pct_tiempo_LSL_B3520']:.1f} % | {'**Sí**' if rrc['cumple_ventana_global'] else 'No'} |"
+                    f"| {r['etiqueta']} | `{sig_txt}` (recalibrado) | {_es(rrc['agua_media_t_h'])} | {_es(rrc['ppm_ClO4_max_6000'])} / {_es(rrc['estres_ClO4_6000_max'])} "
+                    f"| **{_es(rrc['estres_5mec_max'])}** ({_es(rrc['estres_5mec_cota_conservadora'])}) | {_es(rrc['estres_pct_5mec_gt40'], '.1f')} % | {_es(rrc['d50_2_min_um'], '.1f')} / {_es(rrc['d50_2_end_um'], '.1f')} "
+                    f"| {_es(rrc['nivel_min_B3520_pct'], '.1f')} % / {_es(rrc['pct_tiempo_LSL_B3520'], '.1f')} % | {est_rec} |"
                 )
         md.append("")
 

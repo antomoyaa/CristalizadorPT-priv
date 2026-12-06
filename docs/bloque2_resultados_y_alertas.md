@@ -1,5 +1,7 @@
 # Bloque 2 · Balance Hidráulico B3520, Sensibilidad KNO₃ y Regla de Alerta Empírica
 
+> **Nota de alineación (setpoint oficial `15,0 t/h`):** el setpoint oficial de la rama `PID` se fijó en **`15,0 t/h; 60/42 °C`** (alineado con DPBE·MSMPR §9.5 y purga `AIC 3522`; agua media realizada `~20,0 t/h` bajo estrés, ahorro nulo frente a `19,96 t/h` reales y `−26,3 %` vs. PFD). El escenario **Fase 1 (`12,0 t/h`)** analizado abajo se conserva como hipótesis exploratoria de ahorro hídrico sujeta a validación experimental.
+
 ## 1. Balance volumétrico del estanque B3520 (150 m³, LSL = 20 %)
 
 La arquitectura balanceada por etapas (coordinando nivel `LIC B3520` con pulsos modulantes en `FV 3522` el `15 %` del tiempo) recorta **`40 %` del agua en Fase 1** (`12,0 t/h`) y **`75 %` en Fase 2** (`5,0 t/h`) con **`0,0 %` tiempo en LSL** y **`0,00 m³/h` de déficit**.

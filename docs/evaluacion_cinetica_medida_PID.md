@@ -8,21 +8,21 @@ Fuente de cinética: `docs/INFORME_ajuste_cinetica.md` (11 tamizajes, 88 pasante
 
 | Escenario | `sigma_KNO3_min` | Agua media [t/h] | `ClO4` máx. A6000 est. / estrés [ppm] | `5 mec.` estrés +10 % (cota cons.) [ppm] | `% > 40 ppm` (5 mec.) | `d50` A3210 mín. / final [µm] | `B3520` mín. / `% LSL` | Cumple ventana |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Placeholder actual (j=0) | `0,02` (actual) | 20.02 | 24.21 / 26.00 | 38.60 (41.16) | — | 486.0 / 533.0 | 50.8 % / 0.0 % | Sí |
-| Medido, libres=2 (INFORME) | `0,02` (actual) | 5.07 | 24.33 / 26.89 | 39.88 (40.39) | — | 497.1 / 545.1 | 20.0 % / 27.9 % | **No (falso override)** |
-| Medido, libres=2 (INFORME) | `1.5e-05` (recalibrado) | 20.02 | 25.92 / 28.04 | **40.07** (42.84) | 1.0 % | 466.9 / 515.4 | 50.8 % / 0.0 % | **Sí** |
-| Medido, libres=4 (INFORME) | `0,02` (actual) | 5.01 | 24.32 / 26.88 | 39.87 (40.38) | — | 497.2 / 545.2 | 20.0 % / 28.0 % | **No (falso override)** |
-| Medido, libres=4 (INFORME) | `1.2e-07` (recalibrado) | 20.02 | 25.91 / 28.02 | **40.06** (42.82) | 1.0 % | 467.0 / 515.4 | 50.8 % / 0.0 % | **Sí** |
+| Placeholder actual (j=0) | `0,02` (actual) | 20,02 | 24,21 / 26,00 | 38,60 (41,16) | 0,0 % | 486,0 / 533,0 | 50,8 % / 0,0 % | Sí |
+| Medido, libres=2 (INFORME) | `0,02` (actual) | 5,07 | 24,33 / 26,89 | 39,88 (40,39) | 0,0 % | 497,1 / 545,1 | 20,0 % / 27,9 % | **No (falso override)** |
+| Medido, libres=2 (INFORME) | `1,48e-05` (recalibrado) | 20,02 | 25,92 / 28,04 | **40,07** (42,84) | 1,0 % | 466,9 / 515,4 | 50,8 % / 0,0 % | **Sí (A6000) / borde en 5 mec. (+0,07 ppm)** |
+| Medido, libres=4 (INFORME) | `0,02` (actual) | 5,01 | 24,32 / 26,88 | 39,87 (40,38) | 0,0 % | 497,2 / 545,2 | 20,0 % / 28,0 % | **No (falso override)** |
+| Medido, libres=4 (INFORME) | `1,24e-07` (recalibrado) | 20,02 | 25,91 / 28,02 | **40,06** (42,82) | 1,0 % | 467,0 / 515,4 | 50,8 % / 0,0 % | **Sí (A6000) / borde en 5 mec. (+0,06 ppm)** |
 
 ## 2. Caso 2: 15 t/h · 55/40 °C (operación nominal A3110/A3210)
 
 | Escenario | `sigma_KNO3_min` | Agua media [t/h] | `ClO4` máx. A6000 est. / estrés [ppm] | `5 mec.` estrés +10 % (cota cons.) [ppm] | `% > 40 ppm` (5 mec.) | `d50` A3210 mín. / final [µm] | `B3520` mín. / `% LSL` | Cumple ventana |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| Placeholder actual (j=0) | `0,02` (actual) | 20.02 | 24.87 / 26.73 | 39.16 (41.77) | — | 478.6 / 525.2 | 50.8 % / 0.0 % | Sí |
-| Medido, libres=2 (INFORME) | `0,02` (actual) | 5.07 | 23.58 / 26.01 | 39.18 (39.67) | — | 506.1 / 554.3 | 20.0 % / 27.8 % | **No (falso override)** |
-| Medido, libres=2 (INFORME) | `1.5e-05` (recalibrado) | 20.02 | 25.08 / 27.05 | **39.31** (42.02) | 0.0 % | 476.1 / 524.5 | 50.8 % / 0.0 % | **Sí** |
-| Medido, libres=4 (INFORME) | `0,02` (actual) | 5.01 | 23.57 / 26.01 | 39.17 (39.67) | — | 506.2 / 554.3 | 20.0 % / 28.0 % | **No (falso override)** |
-| Medido, libres=4 (INFORME) | `1.2e-07` (recalibrado) | 20.02 | 25.08 / 27.04 | **39.30** (42.01) | 0.0 % | 476.2 / 524.5 | 50.8 % / 0.0 % | **Sí** |
+| Placeholder actual (j=0) | `0,02` (actual) | 20,02 | 24,87 / 26,73 | 39,16 (41,77) | 0,0 % | 478,6 / 525,2 | 50,8 % / 0,0 % | Sí |
+| Medido, libres=2 (INFORME) | `0,02` (actual) | 5,07 | 23,58 / 26,01 | 39,18 (39,67) | 0,0 % | 506,1 / 554,3 | 20,0 % / 27,8 % | **No (falso override)** |
+| Medido, libres=2 (INFORME) | `1,48e-05` (recalibrado) | 20,02 | 25,08 / 27,05 | **39,31** (42,02) | 0,0 % | 476,1 / 524,5 | 50,8 % / 0,0 % | **Sí** |
+| Medido, libres=4 (INFORME) | `0,02` (actual) | 5,01 | 23,57 / 26,01 | 39,17 (39,67) | 0,0 % | 506,2 / 554,3 | 20,0 % / 28,0 % | **No (falso override)** |
+| Medido, libres=4 (INFORME) | `1,24e-07` (recalibrado) | 20,02 | 25,08 / 27,04 | **39,30** (42,01) | 0,0 % | 476,2 / 524,5 | 50,8 % / 0,0 % | **Sí** |
 
 ## 3. Comparación técnica `60/42 °C` vs. `55/40 °C`
 

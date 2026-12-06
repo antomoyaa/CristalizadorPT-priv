@@ -122,6 +122,17 @@ Escenario dinámico de 300 min con escalones simultáneos de carga (`+8 %`), tem
 | Bandas dinámicas reales del lazo PID (+10 % alim. sostenido + ruido OU) | `D` p05–p95 `[14,89; 26,21]` t/h (`err_FIRC` p95 `0,091 t/h`); `T1/T2` `[60,0–61,7]/[42,0–43,8]` °C | `100 % < 40 ppm` en A6000 (`26,00 ppm`); `38,60 ppm` en 5 mec. en trayectoria (cota conservadora `41,16 ppm`; ver nota); `B3520 ≥ 56,5 %` (`0 %` LSL) |
 | Protocolo anti-histéresis $\text{KClO}_4$ en A3210 (§8.3, caída a `39,5 °C`) | Sin *flush*: `54,91 ppm` final (fuera de norma) → Con *thermal flush* `45,0 °C`: **`30,99 ppm`** (`0,0 ppm` sólido) | Verifica redisolución al entrar en holgura positiva (`T2 = 45 °C`) |
 
+## 11. Evaluación en PID de la cinética directa (`MT = Medido`, libres 2 y 4; `docs/evaluacion_cinetica_medida_PID.md`, Figura 17)
+
+> Solo filas `MT = Medido` con `Libres = 2` y `4` de `docs/INFORME_ajuste_cinetica.md` (excluye filas `Calculado` y `Libres = 5`). Con `sigma_KNO3_min = 0,02` el *override* dispara falsamente (`5,0 t/h` y `~28 %` en LSL); la tabla reporta la operación con piso recalibrado al régimen Clase II (`1,48e-5` / `1,24e-7`).
+
+| Caso (`15,0 t/h`, purga `AIC 3522`) | Agua media / estrés p05–p95 [t/h] | `ClO4` máx. A6000 est. / estrés [ppm] | `5 mec.` trayectoria (cota cons.) [ppm] | `d50` A3210 mín. [µm] | Lectura / Holgura `KClO4` |
+|---|---|---|---|---|---|
+| Caso 1 (`60/42 °C`) · `Medido, 2` | `20,02` / `[14,89; 26,22]` | `25,92` / `28,04` | `40,07` (`42,84`; `1,0 % > 40`) | `466,9` | Cumple A6000 / borde en 5 mec. (`+0,07 ppm`); holgura térmica **`+1,88 °C`** |
+| Caso 1 (`60/42 °C`) · `Medido, 4` | `20,02` / `[14,89; 26,22]` | `25,91` / `28,02` | `40,06` (`42,82`; `1,0 % > 40`) | `467,0` | Prácticamente idéntico a `Medido, 2`; mayor rigidez (`tau_C = 0,001 s`) |
+| Caso 2 (`55/40 °C`) · `Medido, 2` | `20,02` / `[14,89; 26,21]` | `25,08` / `27,05` | `39,31` (`42,02`; `0,0 % > 40`) | `476,1` | Cumple A6000 y 5 mec., pero opera con holgura negativa (`−2,3 °C`, bajo umbral `40,5 °C`) |
+| Caso 2 (`55/40 °C`) · `Medido, 4` | `20,02` / `[14,89; 26,21]` | `25,08` / `27,04` | `39,30` (`42,01`; `0,0 % > 40`) | `476,2` | Idéntico a `Medido, 2`; se prefiere `Medido, 2` (RMSE val. `10,369` vs. `10,887 pp`) |
+
 ## Nota sobre las fuentes de datos reales
 - Replay y diagnóstico (secciones 1-2, `docs/diagnostico_replay.md`): `tabla_limpia_valores.xlsx`, n = 6 966.
 - Alerta empírica del Bloque 2 (`docs/bloque2_resultados_y_alertas.md`): `Base de datos_v2.xlsx`, n = 7 128 (test 2026 n = 3 416).

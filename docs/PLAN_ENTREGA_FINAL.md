@@ -1,5 +1,7 @@
 # Plan para la entrega final (7 de diciembre de 2026)
 
+> **Nota de alineación (setpoint oficial `15,0 t/h`):** el setpoint oficial de la rama `PID` se fijó en **`15,0 t/h; 60/42 °C`** (alineado con DPBE·MSMPR §9.5 y purga `AIC 3522`; agua media realizada `~20,0 t/h` bajo estrés, ahorro nulo frente a `19,96 t/h` reales y `−26,3 %` vs. PFD). El escenario **Fase 1 (`12,0 t/h`)** analizado abajo se conserva como hipótesis exploratoria de ahorro hídrico sujeta a validación experimental.
+
 Estado al 25-nov-2026. Clasifica cada pendiente según quién lo resuelve y si alcanza el tiempo (12 días). Alineado con la rúbrica E3 (IIQ3253).
 
 ## A. Podemos corregir ahora con la información que tenemos

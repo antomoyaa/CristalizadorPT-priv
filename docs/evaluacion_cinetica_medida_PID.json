@@ -44,6 +44,7 @@
             "estres_ClO4_6000_max": 26.0,
             "estres_5mec_max": 38.6,
             "estres_5mec_cota_conservadora": 41.16,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 0.0
           },
           "pid_sigma_min_recalibrado": {
@@ -112,6 +113,7 @@
             "estres_ClO4_6000_max": 26.89,
             "estres_5mec_max": 39.88,
             "estres_5mec_cota_conservadora": 40.39,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 27.0
           },
           "pid_sigma_min_recalibrado": {
@@ -180,6 +182,7 @@
             "estres_ClO4_6000_max": 26.88,
             "estres_5mec_max": 39.87,
             "estres_5mec_cota_conservadora": 40.38,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 27.2
           },
           "pid_sigma_min_recalibrado": {
@@ -256,6 +259,7 @@
             "estres_ClO4_6000_max": 26.73,
             "estres_5mec_max": 39.16,
             "estres_5mec_cota_conservadora": 41.77,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 0.0
           },
           "pid_sigma_min_recalibrado": {
@@ -324,6 +328,7 @@
             "estres_ClO4_6000_max": 26.01,
             "estres_5mec_max": 39.18,
             "estres_5mec_cota_conservadora": 39.67,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 27.0
           },
           "pid_sigma_min_recalibrado": {
@@ -392,6 +397,7 @@
             "estres_ClO4_6000_max": 26.01,
             "estres_5mec_max": 39.17,
             "estres_5mec_cota_conservadora": 39.67,
+            "estres_pct_5mec_gt40": 0.0,
             "estres_LSL_pct": 27.2
           },
           "pid_sigma_min_recalibrado": {
