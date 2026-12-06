@@ -121,3 +121,9 @@ Escenario dinámico de 300 min con escalones simultáneos de carga (`+8 %`), tem
 | Benchmark ruido OU real SSK 72 h SIN purga dinámica (§9.7) | `36,87 %` del tiempo `> 40 ppm` (refinado medio `62,13 ppm`) | Un lazo solo de dilución no controla variaciones reales de $\text{ClO}_4^-$ |
 | Bandas dinámicas reales del lazo PID (+10 % alim. sostenido + ruido OU) | `D` p05–p95 `[11,91; 20,97]` t/h (`err_FIRC` p95 `0,073 t/h`); `T1/T2` `[60,0–61,7]/[42,0–43,8]` °C | `100 % < 40 ppm` en A6000 (`25,78 ppm`); `40,55 ppm` en 5 mec. (KPI de 5 mec. NO cumplido, ver nota); `B3520 ≥ 56,5 %` (`0 %` LSL) |
 | Protocolo anti-histéresis $\text{KClO}_4$ en A3210 (§8.3, caída a `39,5 °C`) | Sin *flush*: `54,91 ppm` final (fuera de norma) → Con *thermal flush* `45,0 °C`: **`30,99 ppm`** (`0,0 ppm` sólido) | Verifica redisolución al entrar en holgura positiva (`T2 = 45 °C`) |
+
+## Nota sobre las fuentes de datos reales
+- Replay y diagnóstico (secciones 1-2, `docs/diagnostico_replay.md`): `tabla_limpia_valores.xlsx`, n = 6 966.
+- Alerta empírica del Bloque 2 (`docs/bloque2_resultados_y_alertas.md`): `Base de datos_v2.xlsx`, n = 7 128 (test 2026 n = 3 416).
+- Mg-perclorato (`docs/analisis_mg_perclorato.md`): n = 3 391 con licor adherido calculable.
+Son tablas distintas; las diferencias de n y de AUC (0,740 vs 0,739) no son un error.
