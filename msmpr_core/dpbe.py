@@ -60,23 +60,63 @@ def sizes_from_Gtau(G: float, tau: float) -> dict:
 
 # ------------------------------------------------------------------ estacionario analítico
 def stationary_msmpr(C_in: float, tau: float, T_C: float, p: dict) -> dict:
-    """Resuelve C_in - C = M_T(sigma) con brentq (monótona en sigma). C_in ya incluye la concentración por evaporación."""
+    """Resuelve C_in - C = M_T(sigma). Soporta nucleación secundaria B = kbs * sigma^b * M_T^j (j=0 por defecto)."""
     Cs = cstar(T_C, p)
     if C_in <= Cs:
         return {"sigma": 0.0, "C": C_in, "G": 0.0, "B": 0.0, "M_T": 0.0, "mu": np.zeros(4),
                 "d10": 0.0, "d50": 0.0, "d90": 0.0, "d32": 0.0, "tau": tau}
 
-    def f(sigma):
+    j = float(p.get("j", 0.0))
+    if abs(j) < 1e-12:
+        def f(sigma):
+            C = Cs * (1.0 + sigma)
+            _, G, B = kinetics(C, T_C, p)
+            return (C_in - C) - crystal_mass(moments_steady(B, G, tau)[3], p)
+
+        s_hi = C_in / Cs - 1.0
+        sigma = brentq(f, 1e-12, s_hi, xtol=1e-14, rtol=1e-13)
         C = Cs * (1.0 + sigma)
         _, G, B = kinetics(C, T_C, p)
-        return (C_in - C) - crystal_mass(moments_steady(B, G, tau)[3], p)
+        mu = moments_steady(B, G, tau)
+        out = {"sigma": sigma, "C": C, "G": G, "B": B, "mu": mu, "M_T": crystal_mass(mu[3], p), "tau": tau}
+        out.update(sizes_from_Gtau(G, tau))
+        return out
+
+    arr = math.exp(-p.get("Eg_J_mol", 0.0) / R_GAS * (1.0 / (T_C + 273.15) - 1.0 / (p["reference_temperature_C"] + 273.15)))
+    kg_eff = p["kG_m_s"] * arr
+    kb, g, b = p["kB_m3_s_inv"], p["g"], p["b"]
+    rho_c, kv = p["rho_crystal_kg_m3"], p["kv"]
+
+    if abs(j - 1.0) < 1e-12:
+        denom = 6.0 * rho_c * kv * kb * (kg_eff ** 3) * (tau ** 4)
+        sigma = (1.0 / denom) ** (1.0 / (b + 3.0 * g))
+        C = Cs * (1.0 + sigma)
+        if C >= C_in:
+            return {"sigma": 0.0, "C": C_in, "G": 0.0, "B": 0.0, "M_T": 0.0, "mu": np.zeros(4),
+                    "d10": 0.0, "d50": 0.0, "d90": 0.0, "d32": 0.0, "tau": tau}
+        MT = C_in - C
+        G = kg_eff * (sigma ** g)
+        B = kb * (sigma ** b) * MT
+        mu = moments_steady(B, G, tau)
+        out = {"sigma": sigma, "C": C, "G": G, "B": B, "mu": mu, "M_T": MT, "tau": tau}
+        out.update(sizes_from_Gtau(G, tau))
+        return out
+
+    def f_j(sigma):
+        C = Cs * (1.0 + sigma)
+        MT = C_in - C
+        G = kg_eff * (sigma ** g)
+        B = kb * (sigma ** b) * (MT ** j)
+        return MT - crystal_mass(moments_steady(B, G, tau)[3], p)
 
     s_hi = C_in / Cs - 1.0
-    sigma = brentq(f, 1e-12, s_hi, xtol=1e-14, rtol=1e-13)
+    sigma = brentq(f_j, 1e-15, s_hi, xtol=1e-14, rtol=1e-13)
     C = Cs * (1.0 + sigma)
-    _, G, B = kinetics(C, T_C, p)
+    MT = C_in - C
+    G = kg_eff * (sigma ** g)
+    B = kb * (sigma ** b) * (MT ** j)
     mu = moments_steady(B, G, tau)
-    out = {"sigma": sigma, "C": C, "G": G, "B": B, "mu": mu, "M_T": crystal_mass(mu[3], p), "tau": tau}
+    out = {"sigma": sigma, "C": C, "G": G, "B": B, "mu": mu, "M_T": MT, "tau": tau}
     out.update(sizes_from_Gtau(G, tau))
     return out
 

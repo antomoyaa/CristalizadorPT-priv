@@ -348,3 +348,62 @@ SOSTENIBLE_DILUCION_OVERRIDES = {
     "crystallizer_temperature_C": 57.48,
     "cake_moisture_fraction": 0.0286,
 }
+
+
+# ---------------------------------------------------------------------------------------------
+# Cinética directa desde docs/INFORME_ajuste_cinetica.md: SOLO filas MT = Medido, libres = 2 y 4
+# (se excluyen explícitamente las filas "Calculado" por estar basadas en supuestos y libres = 5).
+# ---------------------------------------------------------------------------------------------
+_SUP_MAP = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+
+def _parse_num_es(s: str) -> float:
+    s = s.strip().replace("−", "-").replace(",", ".")
+    if "×10" in s:
+        base, exp = s.split("×10", 1)
+        return float(base) * (10.0 ** int(exp.translate(_SUP_MAP)))
+    return float(s)
+
+
+def cargar_cinetica_medida_informe(ruta=None) -> dict[str, dict]:
+    """Lee docs/INFORME_ajuste_cinetica.md y extrae ÚNICAMENTE las corridas MT='Medido' con libres 2 y 4."""
+    from pathlib import Path
+    p = Path(ruta) if ruta is not None else Path(__file__).resolve().parents[1] / "docs" / "INFORME_ajuste_cinetica.md"
+    if not p.exists():
+        raise FileNotFoundError(f"No se encontró el informe de cinética: {p}")
+    out: dict[str, dict] = {}
+    en_tabla = False
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("## Comparación de las seis corridas"):
+            en_tabla = True
+            continue
+        if en_tabla and line.strip().startswith("## "):
+            break
+        if not en_tabla or not line.strip().startswith("|"):
+            continue
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cols) < 11 or cols[0] == "MT" or cols[0].startswith("---"):
+            continue
+        if cols[0] != "Medido":
+            continue
+        libres = int(cols[1])
+        if libres not in (2, 4):
+            continue
+        out[f"medido_{libres}"] = {
+            "mt_tipo": cols[0],
+            "libres": libres,
+            "kG_m_s": _parse_num_es(cols[2]),
+            "kB_m3_s_inv": _parse_num_es(cols[3]),
+            "g": _parse_num_es(cols[4]),
+            "b": _parse_num_es(cols[5]),
+            "gamma_m_inv": _parse_num_es(cols[6]),
+            "j": 1.0,
+            "theta_derivada": _parse_num_es(cols[7]),
+            "J_ajuste": _parse_num_es(cols[8]),
+            "rmse_ajuste_pp": _parse_num_es(cols[9]),
+            "rmse_fecha_pp": _parse_num_es(cols[10]),
+            "fuente": "docs/INFORME_ajuste_cinetica.md (solo MT=Medido, libres 2 y 4; exploratorio)",
+        }
+    if set(out) != {"medido_2", "medido_4"}:
+        raise ValueError(f"Se esperaban exactamente medido_2 y medido_4; encontrado: {sorted(out)}")
+    return out

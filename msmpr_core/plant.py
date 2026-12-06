@@ -121,6 +121,36 @@ def _cadena_d50_y_kno3(T1, T2, tau1_h, tau2_h, F_pre, F_303):
 
 _REF_CACHE = {}
 
+def usar_cinetica_granulo(cinetica: dict):
+    """Context manager para evaluar el lazo PID con una cinética alternativa (medido_2 / medido_4) sin alterar el caché global."""
+    from contextlib import contextmanager
+    from . import params as _params
+
+    @contextmanager
+    def _ctx():
+        perfil = GRANULO["perfil"]
+        prev_prof = _PERFILES.get(perfil)
+        prev_ref = dict(_REF_CACHE)
+        base = dict(prev_prof) if prev_prof is not None else _params.make_params(perfil)
+        mod = dict(base)
+        for k in ("kG_m_s", "kB_m3_s_inv", "g", "b", "j", "Eg_J_mol"):
+            if k in cinetica:
+                mod[k] = float(cinetica[k])
+        _PERFILES[perfil] = mod
+        _REF_CACHE.clear()
+        try:
+            yield mod
+        finally:
+            if prev_prof is None:
+                _PERFILES.pop(perfil, None)
+            else:
+                _PERFILES[perfil] = prev_prof
+            _REF_CACHE.clear()
+            _REF_CACHE.update(prev_ref)
+
+    return _ctx()
+
+
 
 def _ref_nominal():
     if "v" not in _REF_CACHE:

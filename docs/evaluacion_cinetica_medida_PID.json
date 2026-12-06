@@ -1,0 +1,429 @@
+{
+  "fuente_cinetica": "docs/INFORME_ajuste_cinetica.md (SOLO MT=Medido, libres 2 y 4; filas 'Calculado' excluidas)",
+  "casos_temperatura": {
+    "60_42C": {
+      "etiqueta": "Caso 1: 15 t/h · 60/42 °C (ventana oficial DPBE §9.5)",
+      "T1_sp_C": 60.0,
+      "T2_sp_C": 42.0,
+      "D_nom_t_h": 15.0,
+      "cineticas": {
+        "placeholder_actual": {
+          "etiqueta": "Placeholder actual (j=0)",
+          "parametros": {
+            "kg_m_s": 2e-07,
+            "kbs_o_kB": 10000000000.0,
+            "g": 1.0,
+            "bs_o_b": 2.0,
+            "j": 0.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": null,
+            "rmse_fecha_pp": null
+          },
+          "regimen_msmpr": {
+            "sigma1": 0.1080099607284476,
+            "sigma2": 0.04255074207803832,
+            "d50_bruto_A3110_um": 199.9,
+            "d50_bruto_A3210_um": 142.4,
+            "sens_d50_2_T2_mas2C_um": -8.54,
+            "sens_d50_2_tau2_mas10pct_um": 11.32,
+            "exponente_d50_vs_tau": null,
+            "tau_C_rigidez_s": 196.6079
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 24.21,
+            "d50_2_min_um": 486.0,
+            "d50_2_end_um": 533.0,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_ClO4_6000_max": 26.0,
+            "estres_5mec_max": 38.6,
+            "estres_5mec_cota_conservadora": 41.16,
+            "estres_LSL_pct": 0.0
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 0.02,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 24.21,
+            "d50_2_min_um": 486.0,
+            "d50_2_end_um": 533.0,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_T1_p05_p95": [
+              60.0,
+              61.72
+            ],
+            "estres_T2_p05_p95": [
+              42.0,
+              43.78
+            ],
+            "estres_ClO4_6000_max": 26.0,
+            "estres_5mec_max": 38.6,
+            "estres_5mec_cota_conservadora": 41.16,
+            "estres_pct_5mec_gt40": 0.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        },
+        "medido_2": {
+          "etiqueta": "Medido, libres=2 (INFORME)",
+          "parametros": {
+            "kg_m_s": 0.001,
+            "kbs_o_kB": 1693000000000.0,
+            "g": 1.0,
+            "bs_o_b": 2.0,
+            "j": 1.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": 9.388,
+            "rmse_fecha_pp": 10.369
+          },
+          "regimen_msmpr": {
+            "sigma1": 7.393698043789381e-05,
+            "sigma2": 4.246564390122829e-05,
+            "d50_bruto_A3110_um": 684.2,
+            "d50_bruto_A3210_um": 785.9,
+            "sens_d50_2_T2_mas2C_um": 0.0,
+            "sens_d50_2_tau2_mas10pct_um": 9.89,
+            "exponente_d50_vs_tau": 0.2,
+            "tau_C_rigidez_s": 0.1316
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 5.07,
+            "ppm_ClO4_max_6000": 24.33,
+            "d50_2_min_um": 497.1,
+            "d50_2_end_um": 545.1,
+            "nivel_min_B3520_pct": 20.0,
+            "pct_tiempo_LSL_B3520": 27.9,
+            "cumple_ventana_global": false,
+            "estres_D_p05_p95": [
+              5.04,
+              5.08
+            ],
+            "estres_ClO4_6000_max": 26.89,
+            "estres_5mec_max": 39.88,
+            "estres_5mec_cota_conservadora": 40.39,
+            "estres_LSL_pct": 27.0
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 1.48e-05,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 25.92,
+            "d50_2_min_um": 466.9,
+            "d50_2_end_um": 515.4,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.22
+            ],
+            "estres_T1_p05_p95": [
+              60.0,
+              61.72
+            ],
+            "estres_T2_p05_p95": [
+              42.0,
+              43.78
+            ],
+            "estres_ClO4_6000_max": 28.04,
+            "estres_5mec_max": 40.07,
+            "estres_5mec_cota_conservadora": 42.84,
+            "estres_pct_5mec_gt40": 1.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        },
+        "medido_4": {
+          "etiqueta": "Medido, libres=4 (INFORME)",
+          "parametros": {
+            "kg_m_s": 0.000979,
+            "kbs_o_kB": 1331000000000.0,
+            "g": 0.664,
+            "bs_o_b": 1.315,
+            "j": 1.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": 9.386,
+            "rmse_fecha_pp": 10.887
+          },
+          "regimen_msmpr": {
+            "sigma1": 6.221622438556714e-07,
+            "sigma2": 2.6902408864299035e-07,
+            "d50_bruto_A3110_um": 685.9,
+            "d50_bruto_A3210_um": 786.1,
+            "sens_d50_2_T2_mas2C_um": 0.0,
+            "sens_d50_2_tau2_mas10pct_um": 9.73,
+            "exponente_d50_vs_tau": 0.1969,
+            "tau_C_rigidez_s": 0.001
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 5.01,
+            "ppm_ClO4_max_6000": 24.32,
+            "d50_2_min_um": 497.2,
+            "d50_2_end_um": 545.2,
+            "nivel_min_B3520_pct": 20.0,
+            "pct_tiempo_LSL_B3520": 28.0,
+            "cumple_ventana_global": false,
+            "estres_D_p05_p95": [
+              5.0,
+              5.0
+            ],
+            "estres_ClO4_6000_max": 26.88,
+            "estres_5mec_max": 39.87,
+            "estres_5mec_cota_conservadora": 40.38,
+            "estres_LSL_pct": 27.2
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 1.24e-07,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 25.91,
+            "d50_2_min_um": 467.0,
+            "d50_2_end_um": 515.4,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.22
+            ],
+            "estres_T1_p05_p95": [
+              60.0,
+              61.72
+            ],
+            "estres_T2_p05_p95": [
+              42.0,
+              43.78
+            ],
+            "estres_ClO4_6000_max": 28.02,
+            "estres_5mec_max": 40.06,
+            "estres_5mec_cota_conservadora": 42.82,
+            "estres_pct_5mec_gt40": 1.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        }
+      }
+    },
+    "55_40C": {
+      "etiqueta": "Caso 2: 15 t/h · 55/40 °C (operación nominal A3110/A3210)",
+      "T1_sp_C": 55.0,
+      "T2_sp_C": 40.0,
+      "D_nom_t_h": 15.0,
+      "cineticas": {
+        "placeholder_actual": {
+          "etiqueta": "Placeholder actual (j=0)",
+          "parametros": {
+            "kg_m_s": 2e-07,
+            "kbs_o_kB": 10000000000.0,
+            "g": 1.0,
+            "bs_o_b": 2.0,
+            "j": 0.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": null,
+            "rmse_fecha_pp": null
+          },
+          "regimen_msmpr": {
+            "sigma1": 0.10879436474595665,
+            "sigma2": 0.041834501899916686,
+            "d50_bruto_A3110_um": 201.3,
+            "d50_bruto_A3210_um": 135.3,
+            "sens_d50_2_T2_mas2C_um": -8.78,
+            "sens_d50_2_tau2_mas10pct_um": 11.16,
+            "exponente_d50_vs_tau": null,
+            "tau_C_rigidez_s": 196.6079
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 24.87,
+            "d50_2_min_um": 478.6,
+            "d50_2_end_um": 525.2,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_ClO4_6000_max": 26.73,
+            "estres_5mec_max": 39.16,
+            "estres_5mec_cota_conservadora": 41.77,
+            "estres_LSL_pct": 0.0
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 0.02,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 24.87,
+            "d50_2_min_um": 478.6,
+            "d50_2_end_um": 525.2,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_T1_p05_p95": [
+              55.0,
+              56.72
+            ],
+            "estres_T2_p05_p95": [
+              40.0,
+              41.78
+            ],
+            "estres_ClO4_6000_max": 26.73,
+            "estres_5mec_max": 39.16,
+            "estres_5mec_cota_conservadora": 41.77,
+            "estres_pct_5mec_gt40": 0.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        },
+        "medido_2": {
+          "etiqueta": "Medido, libres=2 (INFORME)",
+          "parametros": {
+            "kg_m_s": 0.001,
+            "kbs_o_kB": 1693000000000.0,
+            "g": 1.0,
+            "bs_o_b": 2.0,
+            "j": 1.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": 9.388,
+            "rmse_fecha_pp": 10.369
+          },
+          "regimen_msmpr": {
+            "sigma1": 7.393698043789381e-05,
+            "sigma2": 4.246564390122829e-05,
+            "d50_bruto_A3110_um": 684.2,
+            "d50_bruto_A3210_um": 785.9,
+            "sens_d50_2_T2_mas2C_um": 0.0,
+            "sens_d50_2_tau2_mas10pct_um": 9.89,
+            "exponente_d50_vs_tau": 0.2,
+            "tau_C_rigidez_s": 0.1316
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 5.07,
+            "ppm_ClO4_max_6000": 23.58,
+            "d50_2_min_um": 506.1,
+            "d50_2_end_um": 554.3,
+            "nivel_min_B3520_pct": 20.0,
+            "pct_tiempo_LSL_B3520": 27.8,
+            "cumple_ventana_global": false,
+            "estres_D_p05_p95": [
+              5.04,
+              5.08
+            ],
+            "estres_ClO4_6000_max": 26.01,
+            "estres_5mec_max": 39.18,
+            "estres_5mec_cota_conservadora": 39.67,
+            "estres_LSL_pct": 27.0
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 1.48e-05,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 25.08,
+            "d50_2_min_um": 476.1,
+            "d50_2_end_um": 524.5,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_T1_p05_p95": [
+              55.0,
+              56.72
+            ],
+            "estres_T2_p05_p95": [
+              40.0,
+              41.78
+            ],
+            "estres_ClO4_6000_max": 27.05,
+            "estres_5mec_max": 39.31,
+            "estres_5mec_cota_conservadora": 42.02,
+            "estres_pct_5mec_gt40": 0.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        },
+        "medido_4": {
+          "etiqueta": "Medido, libres=4 (INFORME)",
+          "parametros": {
+            "kg_m_s": 0.000979,
+            "kbs_o_kB": 1331000000000.0,
+            "g": 0.664,
+            "bs_o_b": 1.315,
+            "j": 1.0,
+            "gamma_m_inv": 0.0,
+            "rmse_ajuste_pp": 9.386,
+            "rmse_fecha_pp": 10.887
+          },
+          "regimen_msmpr": {
+            "sigma1": 6.221622438556714e-07,
+            "sigma2": 2.6902408864299035e-07,
+            "d50_bruto_A3110_um": 685.9,
+            "d50_bruto_A3210_um": 786.1,
+            "sens_d50_2_T2_mas2C_um": 0.0,
+            "sens_d50_2_tau2_mas10pct_um": 9.73,
+            "exponente_d50_vs_tau": 0.1969,
+            "tau_C_rigidez_s": 0.001
+          },
+          "pid_sigma_min_0_02": {
+            "agua_media_t_h": 5.01,
+            "ppm_ClO4_max_6000": 23.57,
+            "d50_2_min_um": 506.2,
+            "d50_2_end_um": 554.3,
+            "nivel_min_B3520_pct": 20.0,
+            "pct_tiempo_LSL_B3520": 28.0,
+            "cumple_ventana_global": false,
+            "estres_D_p05_p95": [
+              5.0,
+              5.0
+            ],
+            "estres_ClO4_6000_max": 26.01,
+            "estres_5mec_max": 39.17,
+            "estres_5mec_cota_conservadora": 39.67,
+            "estres_LSL_pct": 27.2
+          },
+          "pid_sigma_min_recalibrado": {
+            "sigma_KNO3_min_usado": 1.24e-07,
+            "agua_media_t_h": 20.02,
+            "ppm_ClO4_max_6000": 25.08,
+            "d50_2_min_um": 476.2,
+            "d50_2_end_um": 524.5,
+            "nivel_min_B3520_pct": 50.8,
+            "pct_tiempo_LSL_B3520": 0.0,
+            "cumple_ventana_global": true,
+            "estres_D_p05_p95": [
+              14.89,
+              26.21
+            ],
+            "estres_T1_p05_p95": [
+              55.0,
+              56.72
+            ],
+            "estres_T2_p05_p95": [
+              40.0,
+              41.78
+            ],
+            "estres_ClO4_6000_max": 27.04,
+            "estres_5mec_max": 39.3,
+            "estres_5mec_cota_conservadora": 42.01,
+            "estres_pct_5mec_gt40": 0.0,
+            "estres_B3520_min_pct": 56.5,
+            "estres_LSL_pct": 0.0
+          }
+        }
+      }
+    }
+  }
+}
