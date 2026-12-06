@@ -4,12 +4,10 @@ from msmpr_core import plant
 
 
 def test_ventana_operacion_msmpr_default_sin_cascada_cumple_kpis():
-    """El setpoint de diseño (Fase 1: 12 t/h, 60/42 °C, sin cascada) cumple los KPIs de la ventana.
-
-    El DPBE·MSMPR (§9.5) recomienda 15 t/h; 12 t/h es una decisión de diseño del equipo (plant.DECISIONES_PID)."""
+    """El setpoint oficial DPBE·MSMPR (§9.5: 15 t/h, 60/42 °C, sin cascada) cumple los KPIs de la ventana."""
     v = plant.cargar_ventana_operacion()
     assert v["temp_cascade"] is False
-    assert (v["D_nom_t_h"], v["T1_sp_C"], v["T2_sp_C"]) == (12.0, 60.0, 42.0)
+    assert (v["D_nom_t_h"], v["T1_sp_C"], v["T2_sp_C"]) == (15.0, 60.0, 42.0)
     assert v["D_nom_t_h"] == plant.DECISIONES_PID["D_nom_diseno_t_h"]
     assert v["D_nom_dpbe_t_h"] == 15.0
     df, res = plant.simular_desde_ventana_operacion(v)
@@ -18,8 +16,8 @@ def test_ventana_operacion_msmpr_default_sin_cascada_cumple_kpis():
     assert res["ppm_ClO4_max_6000"] < 40.0
     assert res["cumple_d50_min"] is True
     assert res["ahorro_agua_vs_pfd_pct"] > 20.0
-    # Con 12 t/h el buffer B3520 baja a ~36,7 % (con 15 t/h eran ~50,8 %): sigue 16 puntos sobre el LSL de 20 %.
-    assert res["nivel_min_B3520_pct"] > 30.0
+    # Con 15 t/h el buffer B3520 se mantiene sobre ~50,8 % (> 30 puntos sobre el LSL de 20 %).
+    assert res["nivel_min_B3520_pct"] > 45.0
     assert res["pct_tiempo_LSL_B3520"] == 0.0
     assert res["cumple_ventana_global"] is True
     assert "level_B3520_pct" in df.columns

@@ -20,7 +20,7 @@
 
 > **⚠ SOLUBILIDAD SINTÉTICA:** el perfil `planta_sqm` usa `C*_ref = 177,94 kg/m³` y pendiente `0,010 1/K` de la hoja `solubilidad` de `datos_cristalizador.xlsx`, que es un **dato sintético (placeholder), sin medición de SQM**. Toda sobresaturación, D50 y resultado del lazo PID que dependa de él es **indicativo, no validado en planta**. Las figuras afectadas llevan un pie rotulado (`scripts/rotular_figuras.py`). El notebook `Cristalizador_SQM.ipynb` usa otra base (termodinámica de actividades): ambas son aún inconsistentes entre sí.
 >
-> **Setpoint de agua de dilución oficial de esta rama: 12,0 t/h** (Fase 1, decisión de diseño: `plant.DECISIONES_PID`). El DPBE·MSMPR (§9.5) recomienda 15,0 t/h con purga `AIC 3522`; 12,0 t/h queda por debajo y **requiere validación experimental** (riesgo de coprecipitación de KClO₄).
+> **Setpoint de agua de dilución oficial de esta rama: 15,0 t/h** (alineado con DPBE·MSMPR §9.5 y purga `AIC 3522`, `60/42 °C`). Bajo las perturbaciones de la simulación el agua media realizada es **≈ 20,0 t/h** (**ahorro nulo** frente a los `19,96 t/h` reales de planta; `−26,3 %` frente al PFD de `27,14 t/h`), manteniendo `B3520 ≥ 50,8 %` (`56,5 %` bajo estrés +10 %) y `0 %` en LSL. La opción Fase 1 de `12,0 t/h` queda documentada como escenario exploratorio pendiente de validación experimental.
 >
 > **Diagnóstico del replay (nov-2026):** con la base química real (n = 6 966) el eslabón MLK → cristal crudo → refinado no tiene respaldo empírico y el KClO₄ del ML de refinación es la variable asociada al ppm final; ver `docs/diagnostico_replay.md` y `scripts/diagnostico_replay.py`.
 
@@ -42,7 +42,7 @@ Este repositorio contiene el modelo fenomenológico (`msmpr_core`), los controla
 | :--- | :--- | :---: | :--- | :--- |
 | **Pre-`A3110` (`B2510`)** | `FIRCAHL 3101` | Negro | Medición caudal alimentación `SSKd` (corriente `308`) | Envía señal de carga a `FFIC 3102`. |
 | **Pre-`A3110`** | `FFIC 3102` | **Negro + Rojo** | Controlador de razón agua/alimentación | **En rojo:** bloque *Lead-Lag* + *Override* de sobresaturación ($\sigma_{\min} = 0{,}02$) en DCS. |
-| **Pre-`A3110`** | `FIRC 3103` / `FV 3103` | Negro | Lazo esclavo de agua de dilución (corriente `303`) | Fase 1: $12{,}0\text{ t/h}$ nominal (realizado $\approx 16{,}0\text{ t/h}$ en simulación); ventana del DPBE: $15{,}0\text{ t/h}$. Rango y *rangeability* de válvula declarados como **supuesto**. |
+| **Pre-`A3110`** | `FIRC 3103` / `FV 3103` | Negro | Lazo esclavo de agua de dilución (corriente `303`) | Setpoint oficial DPBE·MSMPR (§9.5): $15{,}0\text{ t/h}$ nominal (realizado $\approx 20{,}0\text{ t/h}$ bajo estrés, ahorro nulo vs. real; $-26{,}3\%$ vs. PFD). Rango y *rangeability* de válvula declarados como **supuesto**. |
 | **Pre-`A3110`** | **`AIT 3105`** | **Rojo (Nuevo)** | Analizador de $\text{ClO}_4^-$ aguas arriba de la dilución | Aplica *trim* anticipativo a `FFIC 3102` y señal *feedforward* hacia purga. |
 | **`A3110`** | `LIRCSAHL 3101` → `LV 3101` | Negro | Control de nivel / inventario `A3110` | Válvula de control de nivel `LV 3101`. |
 | **`A3110`** | `TIR 3101` → `PIRCAL 3101` | **Negro + Rojo** | Temperatura `A3110` → Presión de vacío | `PIRCAL 3101` actúa sobre válvula de vacío (**en rojo:** cierre de cascada `TIR → PIRCAL`). |
@@ -91,7 +91,7 @@ pip install -r requirements.txt
 # 2. Ejecutar toda la suite de pruebas unitarias (145 passed, 2 skipped (147 passed con CALIBRACION_NB y PARETO_NB))
 python3 -m pytest tests/ -v
 
-# 3. Simular la ventana de operación oficial (12,0 t/h; 60/42 °C) leída del notebook DPBE·MSMPR
+# 3. Simular la ventana de operación oficial (15,0 t/h; 60/42 °C) leída del notebook DPBE·MSMPR
 python3 -c "from msmpr_core import plant; df, r = plant.simular_desde_ventana_operacion(); print({k: r[k] for k in ('agua_media_t_h', 'ahorro_agua_vs_real_pct', 'ppm_ClO4_max_6000', 'pct_tiempo_LSL_B3520', 'cumple_ventana_global')})"
 
 # 4. Verificar autoridad de MVs y RGA corregida con cierre por dilución (volume_closure='Q_dil')
@@ -110,7 +110,7 @@ python3 -c "from msmpr_core import dpbe, control as C; o = C.dilution_kclo4_hard
 
 ## Cómo actualizar un dato del modelo y propagarlo a resultados y figuras
 
-Los datos que el PID toma del modelo DPBE·MSMPR **no se copian a mano**: se leen de `Cristalizador_SQM.ipynb` (entradas del código y salidas guardadas) con un extractor estricto (`msmpr_core/datos_notebook.py`; si falta un dato falla, no usa valores por defecto) y se guardan en `config/datos_sqm_notebook.json`, del que `plant.py` carga sus diccionarios. Las decisiones propias de la rama PID (setpoint de 12 t/h, umbrales del supervisor anti-histéresis) están separadas y rotuladas en `plant.DECISIONES_PID`.
+Los datos que el PID toma del modelo DPBE·MSMPR **no se copian a mano**: se leen de `Cristalizador_SQM.ipynb` (entradas del código y salidas guardadas) con un extractor estricto (`msmpr_core/datos_notebook.py`; si falta un dato falla, no usa valores por defecto) y se guardan en `config/datos_sqm_notebook.json`, del que `plant.py` carga sus diccionarios. Las decisiones propias de la rama PID (setpoint oficial de 15,0 t/h, umbrales del supervisor anti-histéresis) están separadas y rotuladas en `plant.DECISIONES_PID`.
 
 ```bash
 # 1. editar y re-ejecutar Cristalizador_SQM.ipynb (guardando las salidas)

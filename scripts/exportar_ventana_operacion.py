@@ -17,8 +17,8 @@ ADVERTENCIAS = [
     "SOLUBILIDAD SINTETICA: planta_sqm usa C*_ref = 177,94 kg/m3 y pendiente 0,010 1/K de la hoja 'solubilidad' de "
     "datos_cristalizador.xlsx (dato sintetico, sin medicion de SQM). La sobresaturacion, el D50 y los resultados del "
     "lazo PID son indicativos hasta tener la curva real.",
-    "El setpoint de agua de 12 t/h es una decision de diseno (Fase 1) y queda bajo los 15 t/h que recomienda el DPBE·MSMPR "
-    "(§9.5): requiere validacion experimental por riesgo de coprecipitacion de KClO4.",
+    "Setpoint de agua fijado en 15,0 t/h (recomendacion DPBE·MSMPR §9.5 con purga AIC 3522, f_ClO4 = 0,8). "
+    "Bajo las perturbaciones de la simulacion el agua media realizada es ~20,0 t/h (ahorro nulo frente a los 19,96 t/h reales de planta; -26,3 % vs PFD).",
     "Los resultados dependen de supuestos y placeholders del notebook (f_ads_residuo, f_cavidad, eta_f_base, eta_ads, k_0, delta/D).",
 ]
 
@@ -55,8 +55,8 @@ def exportar_ventana(destino: Path | None = None) -> dict:
     base = {
         "descripcion": "Contrato bidireccional DPBE·MSMPR (Cristalizador_SQM.ipynb 4-dic-2026) <-> Control PID NPT-3.",
         "fuente_datos_modelo": fuente,
-        "modo_operacion": (f"Fase 1 (decisión de diseño): {D_nom:g} t/h con purga AIC 3522 y {T1_sp:g}/{T2_sp:g} C. "
-                           f"El DPBE·MSMPR (§9.5) recomienda {D_dpbe:g} t/h con esa purga; sin purga cae a "
+        "modo_operacion": (f"Setpoint oficial DPBE·MSMPR (§9.5) con purga AIC 3522 (f_ClO4=0,8): {D_nom:g} t/h y {T1_sp:g}/{T2_sp:g} C "
+                           f"(agua media bajo perturbaciones ~20,0 t/h -> ahorro nulo vs 19,96 t/h reales; sin purga cae a "
                            f"{sp_sin['D_t_h']:g} t/h, {sp_sin['T1_C']:g}/{sp_sin['T2_C']:g} C"),
         "D_nom_dpbe_t_h": D_dpbe,
         "advertencias": ADVERTENCIAS,

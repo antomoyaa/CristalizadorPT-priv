@@ -72,7 +72,7 @@ El análisis de los registros operacionales reales de SQM (`10–15 nov 2026`, s
 | :--- | :--- | :---: | :--- | :--- |
 | **Pre-`A3110` (`B2510`)** | `FIRCAHL 3101` | Negro | Medición caudal alimentación `SSKd` (corriente `308`) | Envía señal de carga a `FFIC 3102`. |
 | **Pre-`A3110`** | `FFIC 3102` | **Negro + Rojo** | Controlador de razón agua/alimentación | **En rojo:** bloque *Lead-Lag* + *Override* de sobresaturación ($\sigma_{\min} = 0{,}02$) en DCS. |
-| **Pre-`A3110`** | `FIRC 3103` / `FV 3103` | Negro | Lazo esclavo de agua de dilución (corriente `303`) | Régimen sostenible propuesto: $0{,}50\text{ t/h}$ nominal $[0{,}20\text{–}2{,}50]\text{ t/h}$ *(rango físico y rangeability de válvula declarados como **supuesto**)*. |
+| **Pre-`A3110`** | `FIRC 3103` / `FV 3103` | Negro | Lazo esclavo de agua de dilución (corriente `303`) | Setpoint oficial DPBE·MSMPR (§9.5): $15{,}0\text{ t/h}$ nominal $[5{,}0\text{–}27{,}14]\text{ t/h}$ (agua media realizada $\approx 20{,}0\text{ t/h}$ bajo estrés) *(rango físico y rangeability de válvula declarados como **supuesto**)*. |
 | **Pre-`A3110`** | **`AIT 3105`** | **Rojo (Nuevo)** | Analizador de $\text{ClO}_4^-$ aguas arriba de la dilución | Aplica *trim* anticipativo a `FFIC 3102` y señal *feedforward* hacia purga. |
 | **`A3110`** | `LIRCSAHL 3101` → `LV 3101` | Negro | Control de nivel / inventario `A3110` | Válvula de control de nivel `LV 3101`. |
 | **`A3110`** | `TIR 3101` → `PIRCAL 3101` | **Negro + Rojo** | Temperatura `A3110` → Presión de vacío | `PIRCAL 3101` actúa sobre válvula de vacío (**en rojo:** cierre de cascada `TIR → PIRCAL`). |

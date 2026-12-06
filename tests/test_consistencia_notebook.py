@@ -55,7 +55,7 @@ def test_referencia_mlk_es_la_del_notebook_no_4_0(fresco):
 
 def test_constantes_del_pid_estan_separadas_y_rotuladas():
     assert set(plant.DECISIONES_PID) == {"D_nom_diseno_t_h", "T_disparo_histeresis_C", "T_flush_redisolucion_C"}
-    assert plant.DECISIONES_PID["D_nom_diseno_t_h"] == 12.0
+    assert plant.DECISIONES_PID["D_nom_diseno_t_h"] == 15.0
 
 
 # --- 3. el JSON de la ventana no está desactualizado -------------------------------------------------------------
@@ -67,7 +67,7 @@ def test_ventana_json_coincide_con_notebook_y_decisiones(fresco):
     mec = {k: x for k, x in v["mecanismos_clo4_lavado"].items()
            if k not in {"fuente", "T_disparo_histeresis_C", "T_flush_redisolucion_C"}}
     assert not dn.comparar(mec, fresco["mecanismos"])
-    assert v["D_nom_t_h"] == plant.DECISIONES_PID["D_nom_diseno_t_h"] == 12.0
+    assert v["D_nom_t_h"] == plant.DECISIONES_PID["D_nom_diseno_t_h"] == v["D_nom_dpbe_t_h"] == 15.0
     assert v["D_nom_dpbe_t_h"] == fresco["regimenes"]["0.8"]["recomendado"]["D_nom_t_h"]
     assert (v["T1_sp_C"], v["T2_sp_C"]) == (fresco["regimenes"]["0.8"]["recomendado"]["T1_sp_C"],
                                            fresco["regimenes"]["0.8"]["recomendado"]["T2_sp_C"])

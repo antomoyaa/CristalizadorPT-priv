@@ -1457,8 +1457,8 @@ _SQM = _datos_nb.cargar_snapshot()
 
 # Decisiones propias de la rama PID (NO provienen del notebook; cada una está rotulada).
 DECISIONES_PID = {
-    "D_nom_diseno_t_h": 12.0,          # DECISION DE DISEÑO: Fase 1 (-40 % vs 19,96 t/h reales). El DPBE §9.5 recomienda 15,0 t/h:
-                                       # 12,0 t/h queda por debajo y exige validación experimental (riesgo de coprecipitación de KClO4).
+    "D_nom_diseno_t_h": 15.0,          # Setpoint alineado con DPBE·MSMPR §9.5 con purga AIC 3522 (f_ClO4 = 0,8; 60/42 °C).
+                                       # Bajo perturbaciones en simulación el agua media es ~20,0 t/h (ahorro nulo vs 19,96 t/h reales; -26,3 % vs PFD).
     "T_disparo_histeresis_C": 40.5,    # umbral del supervisor anti-histéresis (rama PID); el notebook solo barre 36-46 C
     "T_flush_redisolucion_C": 45.0,    # temperatura de flush de redisolución del supervisor (rama PID)
 }
