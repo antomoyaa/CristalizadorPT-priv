@@ -191,13 +191,18 @@
     ],
     "f_ClO4_entrada_ef_p95": 1.243,
     "ppm_ClO4_ref_max_6000": 25.78,
-    "ppm_ClO4_ref_5mec_max": 40.55,
+    "ppm_ClO4_ref_5mec_max": 38.48,
+    "ppm_ClO4_ref_5mec_p95": 38.19,
+    "pct_tiempo_5mec_gt_limite": 0.0,
+    "margen_5mec_ppm": 1.52,
+    "ppm_ClO4_ref_5mec_cota_conservadora": 40.55,
     "ppm_ClO4_ref_5mec_end": 38.48,
     "pct_cavidades_crudo_end": 72.0,
     "pct_tiempo_ClO4_ok": 100.0,
     "nivel_min_B3520_pct": 41.4,
     "pct_tiempo_LSL_B3520": 0.0,
-    "cumple_kpi_alim_10pct": false
+    "cumple_kpi_alim_10pct": true,
+    "cumple_con_cota_conservadora": false
   },
   "antihisteresis_kclo4": {
     "T_disparo_C": 40.5,

@@ -1725,15 +1725,25 @@ def calcular_bandas_dinamicas_lazo(
     t1 = df["T1_C"].values
     t2 = df["T2_C"].values
     f_clo4_eff = df["w_ClO4_1_ppm"].values / 3468.0
-    desg_max = desglosar_clo4_5_mecanismos(
-        C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].max()),
-        d50_um=float(df["d50_2_um"].min()),
-        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].max() - float(v["C_ClO4_sat_g_L"]), 0.0) * 82.0),
-    )
+    lim_clo4 = float(v.get("ClO4_max_ppm", 40.0))
+    c_sat = float(v["C_ClO4_sat_g_L"])
+
+    def _ref5(C: float, d50: float) -> float:
+        return desglosar_clo4_5_mecanismos(
+            C_ClO4_MLK_g_L=C, d50_um=d50, coprecip_ppm=max(C - c_sat, 0.0) * 82.0)["refinado_esperado_ppm"]
+
+    # KPI de 5 mecanismos EN TRAYECTORIA (revisado 2026-12-05): se evalúa el modelo instante a instante con el C del MLK y el
+    # D50 de ESE instante (muestreo ~1 min, incluyendo el último punto). Antes se evaluaba una sola vez con el C máximo y el
+    # D50 mínimo de toda la corrida, que ocurren en instantes distintos: eso es una cota conservadora, no una trayectoria.
+    paso = max(int(round(1.0 / dt_min)), 1)
+    idx = np.unique(np.append(np.arange(0, len(df), paso), len(df) - 1))
+    c_b = df["C_ClO4_B3520_g_L"].values
+    d_2 = df["d50_2_um"].values
+    ref5 = np.array([_ref5(float(c_b[i]), float(d_2[i])) for i in idx])
+    ref5_cota = _ref5(float(c_b.max()), float(d_2.min()))          # cota conservadora (extremos no simultáneos)
     desg_end = desglosar_clo4_5_mecanismos(
-        C_ClO4_MLK_g_L=float(df["C_ClO4_B3520_g_L"].iloc[-1]),
-        d50_um=float(df["d50_2_um"].iloc[-1]),
-        coprecip_ppm=float(max(df["C_ClO4_B3520_g_L"].iloc[-1] - float(v["C_ClO4_sat_g_L"]), 0.0) * 82.0),
+        C_ClO4_MLK_g_L=float(c_b[-1]), d50_um=float(d_2[-1]),
+        coprecip_ppm=float(max(c_b[-1] - c_sat, 0.0) * 82.0),
     )
     err_firc = np.abs(df["F_303_sp_t_h"].values - f303)
     return {
@@ -1746,11 +1756,16 @@ def calcular_bandas_dinamicas_lazo(
         "T2_p05_p95_C": [round(float(np.percentile(t2, 5)), 2), round(float(np.percentile(t2, 95)), 2)],
         "f_ClO4_entrada_ef_p95": round(float(np.percentile(f_clo4_eff, 95)), 3),
         "ppm_ClO4_ref_max_6000": res["ppm_ClO4_max_6000"],
-        "ppm_ClO4_ref_5mec_max": desg_max["refinado_esperado_ppm"],
+        "ppm_ClO4_ref_5mec_max": round(float(ref5.max()), 2),
+        "ppm_ClO4_ref_5mec_p95": round(float(np.percentile(ref5, 95)), 2),
+        "pct_tiempo_5mec_gt_limite": round(float(100.0 * np.mean(ref5 > lim_clo4)), 2),
+        "margen_5mec_ppm": round(lim_clo4 - float(ref5.max()), 2),
+        "ppm_ClO4_ref_5mec_cota_conservadora": round(float(ref5_cota), 2),
         "ppm_ClO4_ref_5mec_end": desg_end["refinado_esperado_ppm"],
         "pct_cavidades_crudo_end": desg_end["pct_cavidades_en_crudo"],
         "pct_tiempo_ClO4_ok": res["pct_tiempo_ClO4_ok"],
         "nivel_min_B3520_pct": res["nivel_min_B3520_pct"],
         "pct_tiempo_LSL_B3520": res["pct_tiempo_LSL_B3520"],
-        "cumple_kpi_alim_10pct": bool(res["pct_tiempo_ClO4_ok"] == 100.0 and desg_max["refinado_esperado_ppm"] < 40.0),
+        "cumple_kpi_alim_10pct": bool(res["pct_tiempo_ClO4_ok"] == 100.0 and float(ref5.max()) < lim_clo4),
+        "cumple_con_cota_conservadora": bool(res["pct_tiempo_ClO4_ok"] == 100.0 and float(ref5_cota) < lim_clo4),
     }

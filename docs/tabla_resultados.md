@@ -112,14 +112,14 @@ Escenario dinámico de 300 min con escalones simultáneos de carga (`+8 %`), tem
 
 ## 10. Integración con Modelo_Cristalizador_Solubilidad (4-dic-2026; `config/ventana_operacion.json`, Figura 15)
 
-> **Setpoint oficial de esta rama: 12,0 t/h (Fase 1, decisión de diseño).** Los `15,0 t/h; 60/42 °C` de la tabla son la recomendación del DPBE·MSMPR (§9.5) con purga `AIC 3522`. Con la referencia de MLK corregida a la del notebook (`3,60 g/L`) y el escalón de alimentación +10 %, el pico de refinado por 5 mecanismos es `40,55 ppm` (D = 12 t/h) y `41,16 ppm` (D = 15 t/h): el KPI `< 40 ppm` queda sin margen en ese escenario de estrés.
+> **Setpoint oficial de esta rama: 12,0 t/h (Fase 1, decisión de diseño).** Los `15,0 t/h; 60/42 °C` de la tabla son la recomendación del DPBE·MSMPR (§9.5) con purga `AIC 3522`. Con la referencia de MLK corregida a la del notebook (`3,60 g/L`) y el escalón de alimentación +10 %, el refinado por 5 mecanismos medido **en trayectoria** (C y D50 del mismo instante) tiene un máximo de `38,48 ppm` y `0 %` del tiempo sobre 40 ppm (D = 12 t/h): cumple, con un margen estrecho de `1,5 ppm`. La cota conservadora anterior (C máx. y D50 mín. de toda la corrida, que ocurren en instantes distintos: min 104 y min 175) es `40,55 ppm` y se sigue reportando como `ppm_ClO4_ref_5mec_cota_conservadora`.
 
 | Resultado | Valor | Lectura / Fuente |
 |---|---|---|
 | 5 mecanismos + lavado A3210 (`Cristalizador_SQM.ipynb` §8.2) | Crudo 285,63 ppm (71,4 % cavidades); refinado 28,85 ppm | Placeholder Mg §8.1: `70,4849 ppm/(g/L)` (`Mg_ref` 35,44 g/L) |
 | Setpoint SIN purga (`f_ClO4 = 1,0`) vs CON purga `AIC 3522` (`f_ClO4 = 0,8`) | `27,14 t/h; 56/40 °C` (4/110 factibles) → `15,0 t/h; 60/42 °C` (`+2,43 %` prod., holgura `+1,88 °C`) | La purga desbloquea el ahorro de agua; `f_ClO4 = 1,2` es infactible sin purga |
 | Benchmark ruido OU real SSK 72 h SIN purga dinámica (§9.7) | `36,87 %` del tiempo `> 40 ppm` (refinado medio `62,13 ppm`) | Un lazo solo de dilución no controla variaciones reales de $\text{ClO}_4^-$ |
-| Bandas dinámicas reales del lazo PID (+10 % alim. sostenido + ruido OU) | `D` p05–p95 `[11,91; 20,97]` t/h (`err_FIRC` p95 `0,073 t/h`); `T1/T2` `[60,0–61,7]/[42,0–43,8]` °C | `100 % < 40 ppm` en A6000 (`25,78 ppm`); `40,55 ppm` en 5 mec. (KPI de 5 mec. NO cumplido, ver nota); `B3520 ≥ 56,5 %` (`0 %` LSL) |
+| Bandas dinámicas reales del lazo PID (+10 % alim. sostenido + ruido OU) | `D` p05–p95 `[11,91; 20,97]` t/h (`err_FIRC` p95 `0,073 t/h`); `T1/T2` `[60,0–61,7]/[42,0–43,8]` °C | `100 % < 40 ppm` en A6000 (`25,78 ppm`); `38,48 ppm` en 5 mec. en trayectoria (cota conservadora `40,55 ppm`; ver nota); `B3520 ≥ 56,5 %` (`0 %` LSL) |
 | Protocolo anti-histéresis $\text{KClO}_4$ en A3210 (§8.3, caída a `39,5 °C`) | Sin *flush*: `54,91 ppm` final (fuera de norma) → Con *thermal flush* `45,0 °C`: **`30,99 ppm`** (`0,0 ppm` sólido) | Verifica redisolución al entrar en holgura positiva (`T2 = 45 °C`) |
 
 ## Nota sobre las fuentes de datos reales

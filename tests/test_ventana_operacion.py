@@ -111,8 +111,13 @@ def test_escalon_alimentacion_10pct_y_bandas_dinamicas_reales():
     assert b["pct_tiempo_ClO4_ok"] == 100.0
     assert b["ppm_ClO4_ref_max_6000"] < 40.0
     assert b["pct_tiempo_LSL_B3520"] == 0.0
-    # Con la referencia de MLK del notebook (3,60 g/L) y el MLK en su consigna (4,0 g/L) el pico del refinado según los
-    # 5 mecanismos queda sobre el KPI de 40 ppm durante el escalón de alimentación (antes, con la referencia 4,0 mal
-    # copiada, aparecía 37 ppm). Se registra el resultado real: el margen es nulo y requiere decisión (más purga o consigna < 4,0).
-    assert b["cumple_kpi_alim_10pct"] == (b["pct_tiempo_ClO4_ok"] == 100.0 and b["ppm_ClO4_ref_5mec_max"] < 40.0)
-    assert 38.0 < b["ppm_ClO4_ref_5mec_max"] < 45.0
+    # KPI de 5 mecanismos medido en TRAYECTORIA (C y D50 del mismo instante). La cota conservadora (C máx. con D50 mín. de toda
+    # la corrida, instantes distintos) sigue reportándose aparte: con la referencia de MLK del notebook (3,60 g/L) queda sobre 40 ppm.
+    assert b["ppm_ClO4_ref_5mec_max"] < 40.0
+    assert b["pct_tiempo_5mec_gt_limite"] == 0.0
+    assert b["margen_5mec_ppm"] == pytest.approx(40.0 - b["ppm_ClO4_ref_5mec_max"], abs=0.01)
+    assert 0.0 < b["margen_5mec_ppm"] < 5.0                  # margen real pero estrecho (~1,5 ppm): no sobreinterpretar
+    assert b["ppm_ClO4_ref_5mec_cota_conservadora"] >= b["ppm_ClO4_ref_5mec_max"]
+    assert b["ppm_ClO4_ref_5mec_end"] <= b["ppm_ClO4_ref_5mec_max"] + 1e-9
+    assert b["cumple_kpi_alim_10pct"] is True
+    assert b["cumple_con_cota_conservadora"] == (b["ppm_ClO4_ref_5mec_cota_conservadora"] < 40.0)
